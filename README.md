@@ -44,6 +44,10 @@ static/
   site.js         # shared UI (starfield/nav/status)
 ```
 
+## Project report
+
+A 23-page, plain-language write-up of everything built — the idea, the physics, the design, the animation, the Gemini pipeline, the bugs fixed and the GitHub setup: [`IMPACT-Project-Report.pdf`](IMPACT-Project-Report.pdf) (source: [`report/report.html`](report/report.html)).
+
 ## Contributors
 
 - **[@Alksri](https://github.com/Alksri)** — project lead: architecture, Gemini pipeline, simulator, UI/UX

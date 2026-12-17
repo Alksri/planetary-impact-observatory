@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IMPACT — Project Report</title>
+<style>
+  @page { size: A4; margin: 17mm 15mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body{
+    margin:0; color:#16233a; background:#fff;
+    font-family:"Segoe UI","Segoe UI Variable Text",system-ui,-apple-system,sans-serif;
+    font-size:10.2pt; line-height:1.55;
+  }
+  h1,h2,h3,h4{ font-family:"Segoe UI","Segoe UI Variable Display",system-ui,sans-serif; color:#0b1a2e; margin:0; }
+  h2{ font-size:18pt; line-height:1.15; letter-spacing:-.02em; margin:0 0 5pt; break-after:avoid; }
+  h3{ font-size:12.2pt; line-height:1.25; margin:13pt 0 4pt; break-after:avoid; }
+  h4{ font-size:10.5pt; margin:10pt 0 3pt; color:#1c2c47; break-after:avoid; }
+  p{ margin:0 0 7pt; orphans:2; widows:2; }
+  ul,ol{ margin:0 0 9pt; padding-left:16pt; }
+  li{ margin-bottom:2.8pt; }
+  code, .mono{ font-family:"Cascadia Mono",Consolas,"SF Mono",ui-monospace,monospace; font-size:9pt; background:#f2f5f9; border:1px solid #e2e8f1; border-radius:3px; padding:0 3px; color:#123; }
+  a{ color:#1d4e89; text-decoration:none; border-bottom:1px solid #c7d8ea; }
+  sup{ font-size:.72em; }
+
+  /* ---------- cover ---------- */
+  .cover{
+    position:relative; height:262mm; margin:-17mm -15mm 0; padding:24mm 20mm 16mm;
+    background:
+      radial-gradient(120% 90% at 82% 8%, rgba(226,178,74,.22), transparent 55%),
+      radial-gradient(90% 70% at 8% 92%, rgba(94,200,229,.16), transparent 60%),
+      linear-gradient(160deg,#060c18 0%,#0a1526 45%,#060a14 100%);
+    color:#eaf1fa; overflow:hidden; break-after:page;
+  }
+  .cover .stars{ position:absolute; inset:0; opacity:.85; }
+  .cover-inner{ position:relative; z-index:2; display:flex; flex-direction:column; height:100%; }
+  .cover .kicker{ font:600 8pt/1 "Cascadia Mono",monospace; letter-spacing:.28em; text-transform:uppercase; color:#e2b24a; }
+  .cover h1{ margin:9mm 0 0; font-size:38pt; line-height:1.02; letter-spacing:-.035em; color:#f7faff; font-weight:650; }
+  .cover h1 .g{ background:linear-gradient(100deg,#fff3d2,#f2cd77 45%,#d9a43c); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cover .sub{ margin:6mm 0 0; font-size:12.5pt; line-height:1.6; color:#b9c9dd; max-width:118mm; }
+  .cover .rule{ width:26mm; height:2px; background:linear-gradient(90deg,#e2b24a,transparent); margin:8mm 0; }
+  .cover .meta{ margin-top:auto; display:grid; grid-template-columns:1fr 1fr; gap:4mm 8mm; font-size:9.2pt; color:#9fb3ca; }
+  .cover .meta b{ display:block; color:#e8eef7; font-size:10pt; font-weight:600; margin-bottom:1mm; }
+  .cover .meta span{ font-family:"Cascadia Mono",monospace; font-size:8.6pt; letter-spacing:.02em; }
+  .cover .planet{ position:absolute; right:-34mm; top:52mm; width:120mm; height:120mm; z-index:1; }
+  .cover .badge{ display:inline-flex; align-items:center; gap:2.4mm; margin-top:7mm; padding:2.2mm 4mm; border-radius:999px; border:1px solid rgba(226,178,74,.42); background:rgba(226,178,74,.09); color:#f3d795; font:600 8pt/1 "Cascadia Mono",monospace; letter-spacing:.14em; text-transform:uppercase; }
+
+  /* ---------- body chrome ---------- */
+  .chapter{ padding-top:11mm; }
+  .cover + .chapter{ padding-top:0; }
+  .chap-no{ font:700 8pt/1 "Cascadia Mono",monospace; letter-spacing:.22em; color:#b8862d; text-transform:uppercase; margin-bottom:3mm; display:flex; align-items:center; gap:3mm; break-after:avoid; padding-top:2mm; border-top:1px solid #e8edf5; }
+  .chap-no::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg,#e8d9b8,transparent); }
+  .lede{ font-size:10.8pt; line-height:1.55; color:#3a4a64; border-left:2.5px solid #e2b24a; padding-left:4mm; margin:0 0 4mm; }
+
+  .card{ border:1px solid #e1e8f2; border-radius:3.4mm; padding:3.6mm 4.2mm; background:#fbfcfe; break-inside:avoid; margin:0 0 3.4mm; }
+  .card h4{ margin-top:0; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:4mm; }
+  .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:3.5mm; }
+  .note{ border-left:2.5px solid #5ec8e5; background:#f3fafd; border-radius:0 2mm 2mm 0; padding:3mm 4mm; margin:0 0 3.4mm; break-inside:avoid; font-size:9.8pt; }
+  .warn{ border-left-color:#e2b24a; background:#fdf9ee; }
+  .good{ border-left-color:#67b87a; background:#f2faf4; }
+  .note b{ color:#0b1a2e; }
+
+  table{ width:100%; border-collapse:collapse; margin:0 0 4.5mm; font-size:9.5pt; break-inside:auto; }
+  thead th{ text-align:left; font:700 7.6pt/1.3 "Cascadia Mono",monospace; letter-spacing:.1em; text-transform:uppercase; color:#5a6b85; background:#f2f5fa; padding:2.0mm 2.4mm; border-bottom:1px solid #dde5ef; }
+  td{ padding:1.9mm 2.4mm; border-bottom:1px solid #edf1f7; vertical-align:top; }
+  tr{ break-inside:avoid; }
+  td.n{ font-family:"Cascadia Mono",monospace; font-size:8.8pt; white-space:nowrap; }
+  .swatch{ display:inline-block; width:2.6mm; height:2.6mm; border-radius:50%; margin-right:2mm; vertical-align:middle; }
+
+  /* pipeline */
+  .pipe{ display:flex; flex-wrap:wrap; gap:2mm; align-items:center; margin:0 0 4mm; }
+  .node{ border:1px solid #d7e2f0; background:#fff; border-radius:2mm; padding:2.2mm 3mm; font:600 8.4pt/1.3 "Cascadia Mono",monospace; color:#20344f; }
+  .node.hot{ border-color:#e8cf94; background:#fdf8ec; color:#8a5f14; }
+  .arw{ color:#a8b6c9; font-family:"Cascadia Mono",monospace; font-size:9pt; }
+
+  .steps{ counter-reset:st; list-style:none; padding:0; margin:0 0 5mm; }
+  .steps li{ counter-increment:st; position:relative; padding-left:9mm; margin-bottom:3.4mm; break-inside:avoid; }
+  .steps li::before{ content:counter(st); position:absolute; left:0; top:0; width:6.4mm; height:6.4mm; border-radius:50%; background:#0b1a2e; color:#f3d795; font:700 8pt/6.4mm "Cascadia Mono",monospace; text-align:center; }
+
+  .toc{ list-style:none; padding:0; margin:0; }
+  .toc li{ display:flex; align-items:baseline; gap:2mm; padding:2.1mm 0; border-bottom:1px dotted #dfe6f0; font-size:10.4pt; }
+  .toc .num{ font:700 8pt/1 "Cascadia Mono",monospace; color:#b8862d; width:7mm; flex:none; }
+  .toc .t{ flex:1; }
+  .toc small{ color:#7d8ca3; font-size:8.8pt; }
+
+  .kv{ display:grid; grid-template-columns:34mm 1fr; gap:1.2mm 3mm; font-size:9.6pt; margin:0 0 4mm; }
+  .kv dt{ font:600 7.8pt/1.7 "Cascadia Mono",monospace; letter-spacing:.08em; text-transform:uppercase; color:#7d8ca3; }
+  .kv dd{ margin:0; }
+
+  .end{ margin-top:5mm; font-size:8pt; color:#9aa8bc; font-family:"Cascadia Mono",monospace; letter-spacing:.08em; text-transform:uppercase; text-align:right; break-before:avoid; }
+  .avoid{ break-inside:avoid; }
+  pre{ break-inside:avoid; }
+  .small{ font-size:9pt; color:#5b6a82; }
+</style>
+</head>
+<body>
+
+<!-- ============================= COVER ============================= -->
+<section class="cover">
+  <svg class="stars" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true">
+    <g fill="#ffffff">
+      <circle cx="12" cy="18" r="0.35" opacity=".7"/><circle cx="44" cy="9" r="0.25" opacity=".5"/>
+      <circle cx="78" cy="26" r="0.3" opacity=".6"/><circle cx="118" cy="12" r="0.4" opacity=".8"/>
+      <circle cx="152" cy="34" r="0.25" opacity=".5"/><circle cx="188" cy="16" r="0.35" opacity=".7"/>
+      <circle cx="24" cy="56" r="0.25" opacity=".45"/><circle cx="62" cy="72" r="0.3" opacity=".55"/>
+      <circle cx="140" cy="62" r="0.3" opacity=".5"/><circle cx="176" cy="88" r="0.35" opacity=".65"/>
+      <circle cx="18" cy="110" r="0.3" opacity=".5"/><circle cx="96" cy="104" r="0.25" opacity=".4"/>
+      <circle cx="160" cy="140" r="0.3" opacity=".55"/><circle cx="200" cy="118" r="0.25" opacity=".45"/>
+      <circle cx="34" cy="176" r="0.3" opacity=".5"/><circle cx="86" cy="196" r="0.35" opacity=".6"/>
+      <circle cx="132" cy="182" r="0.25" opacity=".45"/><circle cx="182" cy="204" r="0.3" opacity=".55"/>
+      <circle cx="22" cy="238" r="0.3" opacity=".5"/><circle cx="74" cy="258" r="0.25" opacity=".4"/>
+      <circle cx="120" cy="242" r="0.3" opacity=".5"/><circle cx="166" cy="266" r="0.35" opacity=".6"/>
+      <circle cx="198" cy="244" r="0.25" opacity=".4"/><circle cx="52" cy="284" r="0.3" opacity=".5"/>
+      <circle cx="146" cy="290" r="0.25" opacity=".45"/><circle cx="100" cy="152" r="0.2" opacity=".35"/>
+    </g>
+  </svg>
+
+  <svg class="planet" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <radialGradient id="pg" cx="34%" cy="30%" r="76%">
+        <stop offset="0" stop-color="#fff6de"/><stop offset=".3" stop-color="#f3c979"/>
+        <stop offset=".55" stop-color="#d3913f"/><stop offset=".78" stop-color="#7d4626"/>
+        <stop offset="1" stop-color="#2a1a20"/>
+      </radialGradient>
+      <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+        <stop offset=".55" stop-color="#e8a54a" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#e8a54a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f7e3b4" stop-opacity=".85"/><stop offset=".5" stop-color="#d9a43c" stop-opacity=".35"/>
+        <stop offset="1" stop-color="#f7e3b4" stop-opacity=".75"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="98" fill="url(#halo)"/>
+    <ellipse cx="100" cy="104" rx="92" ry="26" transform="rotate(-22 100 104)" fill="none" stroke="url(#rg)" stroke-width="5"/>
+    <circle cx="100" cy="100" r="58" fill="url(#pg)"/>
+    <ellipse cx="100" cy="118" rx="50" ry="9" fill="#5c2f1c" opacity=".28" transform="rotate(-8 100 118)"/>
+    <ellipse cx="84" cy="82" rx="16" ry="7" fill="#fff8e6" opacity=".22"/>
+    <ellipse cx="122" cy="74" rx="10" ry="5" fill="#fff8e6" opacity=".16"/>
+    <path d="M42 104a58 58 0 0 0 116 0" fill="none" stroke="#1b0f14" stroke-opacity=".45" stroke-width="9"/>
+    <circle cx="176" cy="46" r="4.5" fill="#bfe4f7"/>
+  </svg>
+
+  <div class="cover-inner">
+    <div class="kicker">Project report &nbsp;·&nbsp; December 2026</div>
+    <h1>IMPACT<br><span class="g">Planetary Collision<br>Observatory</span></h1>
+    <div class="rule"></div>
+    <p class="sub">Everything we built, in plain language — the idea, the physics, the design, the animation, the Gemini pipeline, the bugs we fixed, and how the whole thing was published.</p>
+    <div class="badge">Gemini API · Python · Canvas 2D</div>
+
+    <div class="meta">
+      <div><b>Built by</b><span>Alkesh Srivastava (@Alksri)</span></div>
+      <div><b>Project partner</b><span>sonakshisingha89-cmd</span></div>
+      <div><b>Repository</b><span>github.com/Alksri/planetary-impact-observatory</span></div>
+      <div><b>Runs at</b><span>http://127.0.0.1:8000</span></div>
+      <div><b>Stack</b><span>Python standard library · google-genai · HTML/CSS/JS</span></div>
+      <div><b>Companion build</b><span>Planetary-Collision-Prediction-Prototype-Procedure.pdf</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CONTENTS ============================= -->
+<section class="chapter">
+  <div class="chap-no">Contents</div>
+  <h2>What is in this report</h2>
+  <p class="lede">Written for a human, not a compiler. No prior knowledge of planetary science or web development is assumed. If you only read one chapter, read chapter 1.</p>
+  <ol class="toc">
+    <li><span class="num">01</span><span class="t">The short version <small>— what this thing is and why it exists</small></span></li>
+    <li><span class="num">02</span><span class="t">The brief we were given <small>— the rules from the procedure document</small></span></li>
+    <li><span class="num">03</span><span class="t">A tour of the finished site <small>— page by page, what you see</small></span></li>
+    <li><span class="num">04</span><span class="t">How a prediction is made <small>— the five-step pipeline</small></span></li>
+    <li><span class="num">05</span><span class="t">The physics in plain words <small>— escape speed, impact energy, disruption</small></span></li>
+    <li><span class="num">06</span><span class="t">The seven collision regimes <small>— what each label actually means</small></span></li>
+    <li><span class="num">07</span><span class="t">The 13 inputs and 4 presets <small>— what you control and why</small></span></li>
+    <li><span class="num">08</span><span class="t">The animation engine <small>— how the collision is drawn</small></span></li>
+    <li><span class="num">09</span><span class="t">Look and feel <small>— the design decisions</small></span></li>
+    <li><span class="num">10</span><span class="t">Every file, explained <small>— a guided tour of the code</small></span></li>
+    <li><span class="num">11</span><span class="t">Everything that went wrong <small>— and how each problem was solved</small></span></li>
+    <li><span class="num">12</span><span class="t">Publishing on GitHub <small>— the repo, the teammate, the contributor puzzle</small></span></li>
+    <li><span class="num">13</span><span class="t">Run it yourself <small>— beginner instructions, step by step</small></span></li>
+    <li><span class="num">14</span><span class="t">Switching on live Gemini <small>— one key, then restart</small></span></li>
+    <li><span class="num">15</span><span class="t">Honest limits <small>— what this is not</small></span></li>
+    <li><span class="num">16</span><span class="t">What we would build next</span></li>
+    <li><span class="num">17</span><span class="t">Full timeline of work</span></li>
+    <li><span class="num">18</span><span class="t">Quick reference card</span></li>
+  </ol>
+
+  <div class="note" style="margin-top:8mm">
+    <b>How to read the symbols.</b> Anything in <code>this grey font</code> is a file name, a web address, or a command you can type. Coloured side-notes are labelled: blue = useful explanation, gold = caution, green = something solved.
+  </div>
+</section>
+
+<!-- ============================= 1 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 01</div>
+  <h2>The short version</h2>
+  <p class="lede">IMPACT is a website that answers one question: <b>if two planets hit each other, what happens?</b> You type in the two bodies, how fast they meet and at what angle, press one button, and the site tells you the outcome — then shows you the collision as an animation.</p>
+
+  <h3>Why it exists</h3>
+  <p>Planetary collisions are how planets are actually built. The Moon is very likely the leftover of a giant impact between the young Earth and a Mars-sized body called Theia. Jupiter's atmosphere still carries the scars of comet Shoemaker–Levy 9. NASA crashed a spacecraft into an asteroid on purpose in 2022 and called it DART.</p>
+  <p>All of those events are described by the same small set of numbers: how heavy the two bodies are, how fast they are closing in, at what angle, and how strong their material is. IMPACT takes those numbers, reasons about them with Google's Gemini model, and explains the result in normal English instead of a wall of maths.</p>
+
+  <h3>What makes it more than a calculator</h3>
+  <div class="grid3">
+    <div class="card">
+      <h4>It explains itself</h4>
+      <p class="small" style="margin:0">Every verdict comes with a plain-language briefing and a "what would change it" line. You always know <i>why</i> the answer is what it is.</p>
+    </div>
+    <div class="card">
+      <h4>It shows itself</h4>
+      <p class="small" style="margin:0">A real-time 2D animation replays the crash: two worlds drifting together, the flash, the debris, and what is left at the end.</p>
+    </div>
+    <div class="card">
+      <h4>It admits doubt</h4>
+      <p class="small" style="margin:0">Confidence is rated high, medium or low, and the app warns you when the answer sits close to a boundary where it could flip.</p>
+    </div>
+  </div>
+
+  <h3>The one-paragraph summary</h3>
+  <div class="note good" style="margin-top:2mm">
+    <b>In one breath:</b> we built a five-page website plus a small Python server. The server sends the collision numbers to Gemini, which returns a strictly-formatted forecast; a validator and a second "referee" model check it before you ever see it; then the browser draws the collision on a canvas. The whole thing runs on your own computer at <code>http://127.0.0.1:8000</code>, is published on GitHub, and is deliberately honest about the fact that Gemini was unavailable during the build, in which case it falls back to a clearly-labelled local calculator.
+  </div>
+
+  <h3>Numbers at a glance</h3>
+  <table>
+    <tbody>
+      <tr><td>Pages on the site</td><td class="n">5 public pages</td><td class="small">Home, Simulator, Regime Atlas, How It Works, plus the animation frame</td></tr>
+      <tr><td>Inputs per collision</td><td class="n">13</td><td class="small">9 numbers, 4 drop-downs</td></tr>
+      <tr><td>Real-world presets</td><td class="n">4</td><td class="small">Theia, DART, Chicxulub, Shoemaker–Levy 9</td></tr>
+      <tr><td>Possible outcomes</td><td class="n">7</td><td class="small">From a gentle bounce to a supercatastrophic shatter</td></tr>
+      <tr><td>Code written</td><td class="n">≈ 195 KB</td><td class="small">About 3,500 lines across 15 files</td></tr>
+      <tr><td>External AI services</td><td class="n">1</td><td class="small">The Gemini API, and nothing else</td></tr>
+    </tbody>
+  </table>
+
+  <div class="end">IMPACT — Project Report · Chapter 01</div>
+</section>
+
+<!-- ============================= 2 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 02</div>
+  <h2>The brief we were given</h2>
+  <p class="lede">Before writing any code we were handed a procedure document — <i>Planetary-Collision-Prediction-Prototype-Procedure.pdf</i>. It was the rulebook. Everything below is a promise we had to keep.</p>
+
+  <h3>The rules</h3>
+  <table>
+    <thead><tr><th style="width:26%">Rule</th><th>What it meant in practice</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gemini only</b></td><td>No other AI service, no physics engine library, no astronomy data service. The only outside brain allowed is Gemini, called through the official <code>google-genai</code> Python package.</td></tr>
+      <tr><td><b>Strict answers</b></td><td>Gemini had to reply in a fixed JSON shape, so the page could always read the answer reliably instead of parsing free text.</td></tr>
+      <tr><td><b>Self-checking</b></td><td>The app had to validate each answer, ask a second model to re-check the numbers, and repair the answer if it failed.</td></tr>
+      <tr><td><b>A real animation</b></td><td>A self-contained Canvas animation, deterministic (same input always gives the same show), with four phases and no network calls.</td></tr>
+      <tr><td><b>Planet-themed UI</b></td><td>Dark space palette, animated planets, clean layout — the interface had to feel like an observatory, not a spreadsheet.</td></tr>
+      <tr><td><b>Runs locally</b></td><td>Started with a single command, served on localhost, with a link we could hand over.</td></tr>
+      <tr><td><b>The seven regimes</b></td><td>Bounce, Merge, Accretion, Hit-and-run, Cratering, Disruption, Supercatastrophic — each with its own colour and behaviour.</td></tr>
+      <tr><td><b>Real presets</b></td><td>Theia, DART, Chicxulub and Shoemaker–Levy 9 available as one-click scenarios.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How the document shaped the build</h3>
+  <p>The procedure was not just a wish list — it contained the actual decision tree and formulas. We implemented that tree twice, on purpose:</p>
+  <ul>
+    <li><b>Once as instructions to Gemini</b>, inside the prompt: "follow this order of checks, use these formulas".</li>
+    <li><b>Once as Python code</b> in <code>physics.py</code>, so the app can still answer when the model is unreachable.</li>
+  </ul>
+  <p>Having two implementations turns out to be a feature, not a duplication: when they agree, that is weak evidence the reasoning is sound; when they disagree, something is worth investigating.</p>
+
+  <div class="note warn">
+    <b>One rule we stretched, deliberately and visibly.</b> The brief assumed Gemini would always be reachable. On this machine it was not — the API key's Google Cloud project turned out to be suspended. Rather than ship a broken page, we added a local fallback calculator that follows the same decision tree, and the interface clearly labels every result as either <b>Gemini live</b> or <b>Offline analytic</b>. Nothing pretends to be something it is not.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 02</div>
+</section>
+
+<!-- ============================= 3 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 03</div>
+  <h2>A tour of the finished site</h2>
+  <p class="lede">Five pages. Each one has a single job, and the navigation bar at the top ties them together.</p>
+
+  <div class="card avoid">
+    <h3 style="margin-top:0">1 · Home — <span class="mono" style="font-size:9pt">/index.html</span></h3>
+    <p style="margin-bottom:3mm">The front door. A dark hero section with a hand-built planet: a glowing sphere with drifting surface bands, a bright atmosphere rim, a tilted ring, two moons on separate orbits, and a small impact spark that pulses near the limb. Floating labels sit around it like instrument readouts — impact energy, escape velocity, largest remnant.</p>
+    <p style="margin-bottom:0">Below the fold: four feature cards, a live preview panel with the real animation embedded inside a fake browser window, a row of the seven regimes that link to the Atlas, and a closing call to action. The whole page is built to make one promise — <i>this is going to be visual</i>.</p>
+  </div>
+
+  <div class="card avoid">
+    <h3 style="margin-top:0">2 · Simulator — <span class="mono" style="font-size:9pt">/simulate.html</span></h3>
+    <p style="margin-bottom:3mm">The actual workbench, and the heart of the site. Two columns:</p>
+    <ul style="margin-bottom:3mm">
+      <li><b>Left, 390 px wide:</b> the encounter builder. A preset picker, then three numbered groups — <i>Bodies</i>, <i>Encounter</i>, <i>Materials</i> — with 13 fields, a Reset button, the gold Predict button, and a small line telling you which engine is answering.</li>
+      <li><b>Right:</b> the animation panel at the top, then the results: a coloured verdict card, four diagnostic tiles, a written briefing, and a "forensics" card with every number, warnings and the analyst's reasoning folded away at the bottom.</li>
+    </ul>
+    <p style="margin-bottom:0">Before you run anything, the right column shows an empty state with a one-click <b>Run the Theia benchmark</b> button — so nobody has to fill in thirteen fields to see something happen.</p>
+  </div>
+
+  <div class="card avoid">
+    <h3 style="margin-top:0">3 · Regime Atlas — <span class="mono" style="font-size:9pt">/atlas.html</span></h3>
+    <p style="margin-bottom:0">A gallery of the seven outcomes, each as a coloured card with a plain description, its typical signature, and what survives. At the top, a spectrum bar runs from "gentler / grazing" to "more catastrophic". This page exists so the labels in the simulator mean something.</p>
+  </div>
+
+  <div class="card avoid">
+    <h3 style="margin-top:0">4 · How It Works — <span class="mono" style="font-size:9pt">/about.html</span></h3>
+    <p style="margin-bottom:0">The transparency page. A pipeline strip showing the five stages, four cards explaining them, then two honest columns: <i>what you control</i> and <i>honest by design</i>. It states plainly that this is an educational prototype and not a full simulation, and it tells you exactly where to put an API key.</p>
+  </div>
+
+  <div class="card avoid">
+    <h3 style="margin-top:0">5 · The animation frame — <span class="mono" style="font-size:9pt">/scene.html</span></h3>
+    <p style="margin-bottom:0">Not a page you navigate to in normal use — it is the canvas that lives inside the simulator's frame. It talks to the page through messages, draws the collision, and shows a small heads-up display with the current phase and the key numbers. It also runs standalone, which is how we tested all seven regimes.</p>
+  </div>
+
+  <h3>Shared behaviour across every page</h3>
+  <ul>
+    <li><b>Sticky navigation</b> with a frosted-glass blur, an active-page underline, and a live engine badge on the right that turns gold for offline and green for Gemini live.</li>
+    <li><b>Animated starfield</b> behind everything: about 200–300 stars that twinkle at different rates, plus the occasional slow meteor. Fixed to the viewport, never scrolls, obeys the reduced-motion preference.</li>
+    <li><b>Reveal-on-scroll</b> for every section, so content eases in rather than appearing all at once.</li>
+    <li><b>A rotating brand mark</b> in the corner: a planet with a ring, drawn as inline SVG, tiny enough to use as the favicon too.</li>
+    <li><b>Mobile layout</b>: below 980 px the nav collapses into a burger menu and the two-column workspace stacks.</li>
+  </ul>
+
+  <div class="end">IMPACT — Project Report · Chapter 03</div>
+</section>
+
+<!-- ============================= 4 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 04</div>
+  <h2>How a prediction is made</h2>
+  <p class="lede">Press the gold button and five things happen in about two seconds. This chapter is the whole machine, end to end.</p>
+
+  <div class="pipe">
+    <span class="node">Your 13 inputs</span><span class="arw">→</span>
+    <span class="node hot">Analyst</span><span class="arw">→</span>
+    <span class="node">Validator</span><span class="arw">→</span>
+    <span class="node hot">Referee</span><span class="arw">→</span>
+    <span class="node">Repair or accept</span><span class="arw">→</span>
+    <span class="node hot">Interpreter</span><span class="arw">→</span>
+    <span class="node">Screen + animation</span>
+  </div>
+
+  <ol class="steps">
+    <li><b>The page checks your numbers first.</b> Empty fields, words instead of numbers, negative masses, or an "impactor" larger than the target all get caught in the browser before anything is sent. A bad field is outlined in red and a sentence explains what to fix.</li>
+    <li><b>The server checks them again.</b> Real validation happens on the Python side, because a browser can be bypassed. Masses must be 100 kg to 10<sup>28</sup> kg, radii 10<sup>-4</sup> to 10<sup>5</sup> km, speed 0.01 to 200 km/s, angles 0–90°, impact parameter 0–1, spins 0–1000 hours, and the impactor radius cannot exceed twelve times the target's. Every failure comes back as a readable sentence, not a stack trace.</li>
+    <li><b>The analyst writes the forecast.</b> Gemini is given the numbers plus a long instruction set: the decision order, the formulas, the exact JSON shape, and the rule that it must not invent numbers it cannot compute. It replies with a regime, seven diagnostic values, a scene recipe, a confidence level, warnings and a justification.</li>
+    <li><b>The validator and the referee disagree with it.</b> The schema check ensures every field exists and has the right type. Then a cheaper, faster Gemini model is handed the original inputs and the claimed diagnostics and asked: are these numbers internally consistent? It returns pass, or a list of specific problems with suggested fixes.</li>
+    <li><b>Repair, up to three times.</b> If anything failed, a repair prompt is sent containing the exact complaints. If three rounds do not converge, the app stops trying and moves on rather than looping forever.</li>
+    <li><b>The interpreter writes the words.</b> A separate call turns the dry numbers into a short briefing and an "uncertainty" note. If that call fails, the Python version writes it instead, so the page is never left without an explanation.</li>
+    <li><b>The result is cached and logged.</b> The finished answer is stored under a hash of the inputs plus the engine name, so pressing the same button twice returns instantly and is labelled <b>cached</b>. Every run is also appended to a log file for later inspection.</li>
+  </ol>
+
+  <h3>What the page does while it waits</h3>
+  <p>Two seconds of nothing feels broken, so the interface fills the gap. The button changes to "Forecasting…" with a spinning ring. A soft veil drops over the animation panel with a slowly rotating planet. A line of text under the form narrates the stages — <i>"Consulting the analyst…"</i>, <i>"Validator checking ratios…"</i>, <i>"Referee recomputing the numbers…"</i> — changing every 1.5 seconds. The wording is different when the offline engine is in use, because the honest thing to say is different.</p>
+
+  <h3>When it arrives</h3>
+  <p>The results do not just pop in. Each block — verdict, tiles, briefing, forensics — rises into place about 50 milliseconds after the one before it, and the four meters animate their fill bars from zero. It costs almost nothing and it makes the numbers feel like they were measured rather than pasted.</p>
+
+  <div class="note">
+    <b>Why a referee at all?</b> Language models are fluent, which is exactly the problem: a wrong number sounds as confident as a right one. Making a second model re-derive the diagnostics from the inputs is a cheap, effective lie-detector. It does not make the physics correct — it makes the <i>arithmetic</i> consistent.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 04</div>
+</section>
+
+<!-- ============================= 5 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 05</div>
+  <h2>The physics in plain words</h2>
+  <p class="lede">Five quantities decide everything. You do not need to be a physicist to follow them — each one is a comparison between two things.</p>
+
+  <h3>1 · Escape speed — how hard is it to get away?</h3>
+  <p>Two bodies pull on each other. To separate forever, you have to be moving apart faster than a threshold called the <b>mutual escape speed</b>, written v<sub>esc</sub>. It grows with the combined mass and shrinks with distance. It is the speed of "goodbye".</p>
+
+  <h3>2 · Speed ratio — the first and most important test</h3>
+  <p>Divide the approach speed by the escape speed and you get a single number that tells you the character of the encounter:</p>
+  <table>
+    <thead><tr><th>Speed ratio v / v<sub>esc</sub></th><th>What it feels like physically</th></tr></thead>
+    <tbody>
+      <tr><td class="n">below 1.0</td><td>They cannot escape each other. They must come back together — a <b>bounce</b> or a <b>merge</b>.</td></tr>
+      <tr><td class="n">around 1.0 – 1.6</td><td>The transition zone. Some material is thrown off; a large remnant survives. <b>Accretion</b> or <b>hit-and-run</b>.</td></tr>
+      <tr><td class="n">above 1.6</td><td>There is more than enough energy to break things. <b>Disruption</b> becomes possible.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3 · Impact energy — how hard did it actually hit?</h3>
+  <p>Kinetic energy is ½mv², and only the component of the motion that actually points at the target counts. Divide that energy by the total mass involved and you get <b>Q<sub>R</sub></b>, measured in joules per kilogram. It answers: <i>how much energy did each kilogram of the pair absorb?</i></p>
+  <p>Energy per kilogram is the right way to ask, because a small body hitting a small body is not the same event as the same energy spread through a planet.</p>
+
+  <h3>4 · The disruption threshold — is that enough to break it?</h3>
+  <p>Every material has a resistance. That resistance, scaled for size and strength, is <b>Q*<sub>D</sub></b>, also in joules per kilogram. Compare the two:</p>
+  <ul>
+    <li><b>Q<sub>R</sub> below Q*<sub>D</sub></b> — the target holds together. You get a crater, a dent, a merged body.</li>
+    <li><b>Q<sub>R</sub> above Q*<sub>D</sub></b> — the target cannot hold itself together. Material is flung off and the largest remnant shrinks.</li>
+  </ul>
+  <p>The ratio Q<sub>R</sub> / Q*<sub>D</sub> is the number shown in the first diagnostic tile. Above 1 means disruption is underway; above roughly 15 the whole thing is being taken apart, which is where the supercatastrophic label starts.</p>
+
+  <h3>5 · Angular momentum — will it spin apart?</h3>
+  <p>An off-centre hit does two things at once: it smashes and it spins. The spin is compared against the rate at which the body would fly apart under its own rotation, called <b>L<sub>crit</sub></b>. A glancing blow that spins the remnant past that limit will shed a disc of material — which is exactly the mechanism behind the Moon-forming impact.</p>
+
+  <h3>The order of the questions matters</h3>
+  <div class="note warn">
+    <b>This is the part people get wrong.</b> The checks are not a score — they are a cascade. First ask whether a body is essentially a speck compared with its target (mass ratio below about 1 in 10,000): if so, the answer is <b>cratering</b>, full stop, and no amount of energy changes it, because a small rock cannot shatter a planet. Only after that do speed and energy get a vote. Applying the questions in the wrong order gives confidently wrong answers.
+  </div>
+
+  <h3>What we deliberately ignored</h3>
+  <p>Real collision simulation solves gravity for millions of particles over hours of computer time. This prototype uses a flat two-body model: no orbital mechanics, no tides raised by a third body, no thermal softening of rock, no post-impact re-accretion of the debris disc. That is stated on the site itself, in the "honest by design" panel, because a forecast that looks more precise than it is does real damage to trust.</p>
+
+  <div class="end">IMPACT — Project Report · Chapter 05</div>
+</section>
+
+<!-- ============================= 6 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 06</div>
+  <h2>The seven collision regimes</h2>
+  <p class="lede">Seven labels, each with its own colour, its own animation behaviour, and its own physical signature.</p>
+
+  <table>
+    <thead><tr><th style="width:23%">Regime</th><th style="width:16%">Colour</th><th>What happened</th></tr></thead>
+    <tbody>
+      <tr><td><b>Bounce</b></td><td><span class="swatch" style="background:#5ec8e5"></span>ice blue</td><td>They touched, squashed, and separated. Too slow or too glancing to hold on to each other. Two bodies remain, slightly changed.</td></tr>
+      <tr><td><b>Merge</b></td><td><span class="swatch" style="background:#7bd88f"></span>green</td><td>The impactor could not escape. The two become one, with a modest spray of debris.</td></tr>
+      <tr><td><b>Accretion</b></td><td><span class="swatch" style="background:#e8c86a"></span>gold</td><td>The target keeps most of its mass but throws off a real debris disc. This is the Theia family — growth with a story.</td></tr>
+      <tr><td><b>Hit and run</b></td><td><span class="swatch" style="background:#f2a65a"></span>orange</td><td>A violent sideswipe. The impactor strips material, is slowed, but escapes. Both bodies survive, altered.</td></tr>
+      <tr><td><b>Cratering</b></td><td><span class="swatch" style="background:#b8a1e3"></span>violet</td><td>The impactor is tiny compared with the target. It makes a hole and throws ejecta. The planet is basically fine.</td></tr>
+      <tr><td><b>Disruption</b></td><td><span class="swatch" style="background:#f26b5e"></span>red</td><td>Energy exceeded the material's strength. The target loses a large fraction of its mass; the largest remnant is much smaller.</td></tr>
+      <tr><td><b>Supercatastrophic</b></td><td><span class="swatch" style="background:#ff3b6b"></span>rose</td><td>So much energy that nothing large survives. The original structure is effectively erased into fragments.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Why colour matters here</h3>
+  <p>Seven outcomes is too many to hold in your head from text alone. Colour lets you read the answer before reading the words: the verdict card, the glow behind it, the tile accents and the badge all take the regime's colour, so switching from a violet Cratering result to a red Disruption result is felt immediately. The same seven colours are reused on the Atlas page and in the simulator, so the vocabulary stays consistent.</p>
+
+  <h3>How the animation changes per regime</h3>
+  <ul>
+    <li><b>Bounce:</b> the bodies meet, flatten against each other, and drift apart with a small spray. Nothing is destroyed.</li>
+    <li><b>Merge:</b> the impactor sinks in; the pair settles into one larger, hotter body.</li>
+    <li><b>Accretion:</b> a bright flash, a ring-like spray of debris, and one dominant remnant that keeps most of the mass.</li>
+    <li><b>Hit and run:</b> a grazing strike strips a stream of material and the impactor carries on past the target.</li>
+    <li><b>Cratering:</b> a compact, localised burst and a scar on a target that barely moves.</li>
+    <li><b>Disruption:</b> many fragments, a much smaller remnant, and a wider, longer-lived debris field.</li>
+    <li><b>Supercatastrophic:</b> the largest flash, the most fragments, and essentially no remnant to speak of.</li>
+  </ul>
+
+  <div class="end">IMPACT — Project Report · Chapter 06</div>
+</section>
+
+<!-- ============================= 7 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 07</div>
+  <h2>The 13 inputs and 4 presets</h2>
+  <p class="lede">Three groups, in the order a physicist would ask the questions.</p>
+
+  <h3>Group 01 — Bodies <span class="small">(who hits what)</span></h3>
+  <table>
+    <thead><tr><th style="width:30%">Field</th><th style="width:20%">Unit</th><th>Why it is asked</th></tr></thead>
+    <tbody>
+      <tr><td>Impactor mass</td><td class="n">kg</td><td>Sets the mass ratio — the first question in the cascade.</td></tr>
+      <tr><td>Impactor radius</td><td class="n">km</td><td>Used for the Roche-limit check and the visual scale.</td></tr>
+      <tr><td>Target mass</td><td class="n">kg</td><td>With the impactor, sets the mutual escape speed.</td></tr>
+      <tr><td>Target radius</td><td class="n">km</td><td>Determines whether the target is a rock, an ice body, or a giant with no surface.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">A hint under the group reminds you that Earth is 5.97 × 10<sup>24</sup> kg with a 6,371 km radius, and that scientific notation like <code>6.4e23</code> is accepted.</p>
+
+  <h3>Group 02 — Encounter <span class="small">(how they meet)</span></h3>
+  <table>
+    <thead><tr><th style="width:30%">Field</th><th style="width:20%">Unit</th><th>Why it is asked</th></tr></thead>
+    <tbody>
+      <tr><td>Approach speed</td><td class="n">km/s</td><td>Half of the kinetic energy story, and the numerator of the speed ratio.</td></tr>
+      <tr><td>Impact angle</td><td class="n">degrees</td><td>90° is head-on, 0° is a pure graze. Shallow hits are far more destructive per unit energy.</td></tr>
+      <tr><td>Impact parameter b</td><td class="n">0 – 1</td><td>How far off-centre the aim is: 0 is dead centre, 1 just clips the limb.</td></tr>
+      <tr><td>Impactor spin</td><td class="n">hours</td><td>Context for how much rotation the impactor brings in.</td></tr>
+      <tr><td>Target spin</td><td class="n">hours</td><td>How close the target already is to spinning itself apart.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Group 03 — Materials <span class="small">(what they are made of)</span></h3>
+  <p>Four drop-downs: <b>composition</b> (rock, ice, iron) and <b>strength</b> (intact, fractured, rubble pile) for each body. Strength is the one that surprises people: the disruption threshold scales by roughly ×30 for intact rock, ×5 for fractured, and ×1 for a rubble pile. A loose pile of gravel is far easier to take apart than a solid block of the same size — which is exactly why the DART mission targeted a rubble-pile asteroid.</p>
+
+  <h3>The four presets</h3>
+  <table>
+    <thead><tr><th style="width:22%">Preset</th><th>What it represents</th></tr></thead>
+    <tbody>
+      <tr><td><b>Theia → early Earth</b><br><span class="small">6.4×10<sup>23</sup> kg vs 6.0×10<sup>24</sup> kg, 9.7 km/s, 45°</span></td><td>The leading model for how the Moon formed. Lands in <b>Accretion</b>: Earth keeps most of the mass, a disc of debris is thrown out, and the scene shows a large surviving remnant.</td></tr>
+      <tr><td><b>DART → Dimorphos</b><br><span class="small">610 kg spacecraft vs 4.8×10<sup>9</sup> kg moonlet, 6.1 km/s, 73°</span></td><td>NASA's 2022 kinetic-impactor test. Mass ratio is about 1 in 8 million, so the answer is <b>Cratering</b> regardless of speed — a perfect demonstration of why the mass-ratio test comes first.</td></tr>
+      <tr><td><b>Chicxulub → Earth</b><br><span class="small">1.5×10<sup>15</sup> kg, 10 km across, 20 km/s</span></td><td>The impactor that ended the Cretaceous. Again <b>Cratering</b>: catastrophic for an ecosystem, irrelevant to a planet's structure.</td></tr>
+      <tr><td><b>Shoemaker–Levy 9 → Jupiter</b><br><span class="small">3.1×10<sup>11</sup> kg fragment, 60 km/s</span></td><td>Comet fragments hitting a gas giant. Flagged as out of domain, because Jupiter has no solid surface to crater — an honest refusal rather than a made-up answer.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>Design note.</b> The presets are not decoration. They are the fastest way to prove the machine works: run Theia and you should see gold; run DART and you should see violet. If a preset ever stops producing its expected regime, something has broken upstream.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 07</div>
+</section>
+<!-- ============================= 8 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 08</div>
+  <h2>The animation engine</h2>
+  <p class="lede">One HTML file, one canvas, no libraries. It receives a forecast and turns it into a nine-second collision you can watch.</p>
+
+  <h3>The four phases</h3>
+  <table>
+    <thead><tr><th style="width:20%">Phase</th><th style="width:16%">Length</th><th>What you see</th></tr></thead>
+    <tbody>
+      <tr><td><b>Approach</b></td><td class="n">≈ 0.8 s</td><td>The two bodies drift toward each other along their relative path. The impactor is small and fast; the target turns slowly under its own rotation.</td></tr>
+      <tr><td><b>Flash</b></td><td class="n">≈ 0.15 s</td><td>Contact. A white-hot core, a bright expanding shockwave ring, a secondary outer ring, and a dusty ejecta plume that balloons outward and fades.</td></tr>
+      <tr><td><b>Debris</b></td><td class="n">≈ 2.4 s</td><td>Fragments fly out on ballistic paths, each with a tail. Hot embers cool from orange through red to grey rock and ice tones; a faint smoke pass lingers behind them.</td></tr>
+      <tr><td><b>Settle</b></td><td class="n">→ end</td><td>The camera eases back. The remnant (or remnants) sits with its scars, slowly rotating, while the debris drifts away or re-coalesces depending on the regime.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How it stays honest</h3>
+  <ul>
+    <li><b>Deterministic.</b> All randomness comes from a seeded generator (<span class="mono">mulberry32</span>), seeded from the inputs. The same collision always produces exactly the same fragments, in the same places, every time — which means a result can be screenshotted, shared and re-checked.</li>
+    <li><b>Fixed-step physics.</b> Gravity is integrated with a leapfrog method at 1/240 of a second per substep, with a softening term so two fragments passing very close do not fling each other to infinity. Fixing the timestep is what keeps the result identical on a fast machine and a slow one.</li>
+    <li><b>Momentum corrected.</b> After each step the total momentum is nudged back to zero, so the debris never drifts off-screen as a group.</li>
+    <li><b>No network.</b> The frame loads nothing — no fonts, no images, no scripts. Everything is drawn with canvas gradients and arcs, which is why it works instantly and offline.</li>
+    <li><b>It listens.</b> The simulator page posts the forecast into the frame as a message; the frame also exposes <code>window.setForecast()</code> so it can be driven directly from the console or a test script.</li>
+  </ul>
+
+  <h3>Making it look real</h3>
+  <p>The first version drew flat coloured circles. It worked, and it looked like a diagram. The upgrade, in order of impact:</p>
+  <ul>
+    <li><b>Sphere shading.</b> A radial gradient offset toward the light, with four stops from highlight to a nearly-black limb, then a separate terminator gradient over the lower-right third. That single change is what makes a circle read as a ball.</li>
+    <li><b>Surface detail.</b> Faint latitude bands, a handful of soft crater rings, and a specular highlight on the lit side — clipped to the disc so nothing spills over the edge.</li>
+    <li><b>Atmosphere.</b> A wide additive glow hugging the limb, brighter on the lit side, so the body sits in light rather than on top of it.</li>
+    <li><b>Heat that cools.</b> After impact the remnant is washed with orange light that decays over roughly 2.8 seconds — the visual equivalent of "this just happened".</li>
+    <li><b>Camera work.</b> A slow push-in during approach, a shake impulse at contact that decays exponentially, then a pull-back during settle. No cuts, no zooms that feel like a slideshow.</li>
+  </ul>
+
+  <h3>Testing all seven outcomes</h3>
+  <p>The frame accepts a debug URL: <code>scene.html?demo=CRATERING&amp;t=2.2</code> jumps straight to a named regime at a chosen time. That let us screenshot every regime at several moments — approach, contact, debris, settle — and compare them side by side. Three of the seven originally drew nothing at all because of a crash in the debris code; the screenshots are how that was found.</p>
+
+  <div class="note">
+    <b>Small detail worth keeping.</b> The frame has a heads-up display in the corner showing simulated time and the current phase name. It is not decoration — during testing it is the fastest way to see whether the loop is actually advancing or has stalled.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 08</div>
+</section>
+
+<!-- ============================= 9 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 09</div>
+  <h2>Look and feel</h2>
+  <p class="lede">The brief said "planet themed, clean, eye-catching". Those three words pull in different directions, so here is how each one was resolved.</p>
+
+  <h3>The palette</h3>
+  <table>
+    <thead><tr><th style="width:26%">Role</th><th style="width:22%">Value</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Page background</td><td class="n">#040912</td><td>Not pure black. A hint of blue makes the gold feel warm rather than neon.</td></tr>
+      <tr><td>Panels</td><td class="n">#0a1424 → #08101e</td><td>Very slightly lighter than the page, so cards lift without a shadow.</td></tr>
+      <tr><td>Primary accent</td><td class="n">#e2b24a</td><td>An old-gold, the colour of instrument dials. It reads as "observatory", not "crypto app".</td></tr>
+      <tr><td>Text</td><td class="n">#eef3fa / #c7d4e6 / #8ea3bd</td><td>Three levels — headings, body, captions — so hierarchy survives on a dark background.</td></tr>
+      <tr><td>Regime colours</td><td class="n">7 values</td><td>Chosen to stay distinguishable on dark, and to progress from cool to hot as severity rises.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Type</h3>
+  <p>Two families, both already on the machine so nothing has to be downloaded: <b>Segoe UI</b> for prose, because it is friendly and compact, and <b>Cascadia Mono</b> for anything numeric, label-like or technical. The split does real work: numbers are always monospaced and aligned, so a table of figures looks like an instrument readout rather than a paragraph. Small caps labels with wide letter-spacing (like <span class="mono" style="font-size:8pt">ENERGY RATIO</span>) do the same job in the interface.</p>
+
+  <h3>Motion, used sparingly</h3>
+  <ul>
+    <li><b>Nothing loops forever</b> except the starfield and the hero planet, which are ambient. Every other animation runs once and stops.</li>
+    <li><b>Easing is consistent:</b> a single curve (<span class="mono">cubic-bezier(.2,.7,.2,1)</span>) across hovers, reveals and meters, so the whole site feels like one hand made it.</li>
+    <li><b>Reveals are short:</b> 800 ms, 22 px of travel, once per element. Long enough to notice, short enough to never be in the way.</li>
+    <li><b>Reduced motion is respected.</b> If the operating system asks for less animation, the hero freezes on a carefully-chosen frame and all transitions collapse to near-zero.</li>
+  </ul>
+
+  <h3>The hero planet, built from nothing</h3>
+  <p>The centrepiece on the home page is not an image. It is a stack of CSS layers: a gradient sphere with an inset shadow for the terminator, a slowly rotating texture layer for surface drift, an outer ring made from a radial gradient with hard stops and a perspective transform, two moons driven by keyframes on separate orbits, and a small spark that pulses near the limb. Because it is made of layers, it stays crisp at any size and costs about 4 KB instead of a megabyte of video.</p>
+
+  <h3>Accessibility, quietly</h3>
+  <ul>
+    <li>Focus rings are visible and use the gold accent, not a browser default that might vanish on dark.</li>
+    <li>Every input has a real label; every icon-only control has an accessible name.</li>
+    <li>Colour is never the only signal — each regime also has its name in text in the badge and the tile captions.</li>
+    <li>Numbers in prose are written out ("×15") rather than relying on symbols alone.</li>
+    <li>Contrast: body text sits well above 7:1 against the panels; captions are the lightest thing on the page at roughly 4.6:1.</li>
+  </ul>
+
+  <h3>One deliberate exception</h3>
+  <p>This report is light, not dark. A 20-page dark PDF is beautiful on screen and miserable to print or annotate. The cover keeps the observatory identity; the inside pages are white with navy and gold, which is the same brand read out loud in a different room.</p>
+
+  <div class="end">IMPACT — Project Report · Chapter 09</div>
+</section>
+
+<!-- ============================= 10 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 10</div>
+  <h2>Every file, explained</h2>
+  <p class="lede">Fifteen files, about 195 KB, roughly 3,500 lines. Nothing is generated at build time and there is no bundler — what you see in the folder is what runs.</p>
+
+  <table>
+    <thead><tr><th style="width:26%">File</th><th style="width:14%">Size</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td class="n">app.py</td><td class="n">17.6 KB</td><td>The server and the whole prediction pipeline. Starts on a free port, serves the pages, handles <code>/predict</code>, <code>/api/status</code> and <code>/api/scene</code>.</td></tr>
+      <tr><td class="n">physics.py</td><td class="n">17.2 KB</td><td>The offline analytic engine: the decision tree, the formulas, the critique and the plain-language interpretation.</td></tr>
+      <tr><td class="n">prompts.py</td><td class="n">6.4 KB</td><td>Five carefully written instructions: analyst, critic, repair, interpreter and simulator.</td></tr>
+      <tr><td class="n">schema.py</td><td class="n">6.0 KB</td><td>The exact JSON shape of a forecast, plus the validator that enforces it.</td></tr>
+      <tr><td class="n">static/styles.css</td><td class="n">9.2 KB</td><td>Shared design system: colours, type, nav, buttons, cards, footer, responsive rules.</td></tr>
+      <tr><td class="n">static/site.js</td><td class="n">4.8 KB</td><td>Shared behaviour: starfield, mobile menu, active link, scroll reveals, engine badge.</td></tr>
+      <tr><td class="n">static/index.html</td><td class="n">20.8 KB</td><td>Home page: hero, CSS planet, features, live preview, regime strip.</td></tr>
+      <tr><td class="n">static/simulate.html</td><td class="n">46.9 KB</td><td>The workbench: form, results rendering, all formatting helpers, the whole client-side app.</td></tr>
+      <tr><td class="n">static/atlas.html</td><td class="n">12.7 KB</td><td>The seven regime cards and the severity spectrum.</td></tr>
+      <tr><td class="n">static/about.html</td><td class="n">9.7 KB</td><td>The pipeline explanation and the transparency statements.</td></tr>
+      <tr><td class="n">static/scene.html</td><td class="n">40.4 KB</td><td>The Canvas animation engine: physics loop, renderer, HUD, debug modes.</td></tr>
+      <tr><td class="n">README.md</td><td class="n">2.5 KB</td><td>What the project is, how to run it, what is in the folder, contributors.</td></tr>
+      <tr><td class="n">CONTRIBUTORS.md</td><td class="n">0.8 KB</td><td>Who built it, who co-maintains it, and how to contribute.</td></tr>
+      <tr><td class="n">.env.example</td><td class="n">0.2 KB</td><td>A template showing the one setting you must supply. The real <code>.env</code> is never committed.</td></tr>
+      <tr><td class="n">.gitignore</td><td class="n">0.1 KB</td><td>Keeps the API key, the cache and the logs out of version control.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>app.py — the engine room</h3>
+  <h4>Starting up</h4>
+  <p>It loads <code>.env</code>, then deliberately removes three environment variables that would redirect the Gemini client (<code>GOOGLE_GEMINI_BASE_URL</code>, <code>GOOGLE_GENAI_BASE_URL</code>, <code>GOOGLE_GENAI_USE_VERTEXAI</code>). On this machine one of those pointed at a dead local port, which would silently break every call. Then it builds the client with an explicit API base and a two-minute timeout, and asks Gemini which models the key can actually use, preferring a "pro" model for the analyst and a cheaper "flash" model for the referee.</p>
+  <h4>Serving</h4>
+  <p>A standard-library threaded HTTP server, bound to <code>127.0.0.1</code> only — nothing on your network can reach it. If port 8000 is busy it scans up to 8019 and uses the first free one, printing the URL it actually chose. A small path translation step lets <code>/static/…</code> resolve correctly without accidentally doubling the folder name.</p>
+  <h4>The endpoints</h4>
+  <table>
+    <thead><tr><th style="width:24%">Endpoint</th><th style="width:10%">Method</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="n">/</td><td class="n">GET</td><td>The home page.</td></tr>
+      <tr><td class="n">/predict</td><td class="n">POST</td><td>The main event: validate, forecast, check, cache, log, return JSON.</td></tr>
+      <tr><td class="n">/api/status</td><td class="n">GET/POST</td><td>Which engine is available, and why. Cached for ten minutes; <code>?refresh=1</code> forces a fresh probe.</td></tr>
+      <tr><td class="n">/api/scene</td><td class="n">POST</td><td>Optional: asks Gemini to write a bespoke animation variant. Refuses politely when offline rather than faking it.</td></tr>
+    </tbody>
+  </table>
+  <h4>Failure behaviour</h4>
+  <p>Bad JSON gets a 400. A failed validation gets a 200 with <code>ok:false</code> and a human sentence, because that is a normal outcome, not a server error. An unexpected exception gets a 500 and is logged. If a Gemini call fails mid-flight, the request is re-served by the offline engine and the response says so, so the user still gets an answer and the interface updates its badge to match.</p>
+
+  <h3>physics.py — the fallback that turned out to matter</h3>
+  <p>This file is a faithful transcription of the procedure's decision tree into Python: escape speed, specific impact energy, size-and-strength scaled disruption threshold, angular momentum against the critical spin, then the ordered cascade of questions. It also produces the briefing text, the "what would change it" line, the confidence rating and the warnings.</p>
+  <p>Two details are worth calling out because they were bugs once:</p>
+  <ul>
+    <li><b>The flip suggestions read as sentences.</b> Early versions said "speed 0.98" — now they say "Lowering the approach speed by 2% would move the verdict to BOUNCE", and they are sorted by how small the change is, so the nearest boundary is offered first.</li>
+    <li><b>Cratering is handled separately.</b> Because the mass-ratio test decides first, a cratering result must not be told that nudging the speed would change the outcome — it would not.</li>
+  </ul>
+
+  <h3>schema.py — the contract</h3>
+  <p>A forecast is not free text. It has a fixed shape: regime, confidence, seven diagnostics, a scene recipe, narrative fields, warnings, revisions, justification, formulas. The schema file declares that shape twice — once as a JSON schema handed to Gemini so the model itself is constrained, and once as a Python validator that checks ranges and cross-field consistency. Belt and braces, because a model can satisfy a schema and still produce nonsense.</p>
+
+  <h3>simulate.html — the client app</h3>
+  <p>At 47 KB this is the largest page, and it is where most of the care went. It holds the presets, the form reading and validation, the loading choreography, and — the part that took longest — the formatting layer that turns raw diagnostics into readable text: scientific notation with real superscripts, percentage rounding that never claims a false 100%, ratio formatting that switches between two decimals, one decimal and thousands separators depending on magnitude, and four meters whose positions are computed on a log scale so a value of 0.8 and a value of 800 are both visible.</p>
+
+  <div class="end">IMPACT — Project Report · Chapter 10</div>
+</section>
+
+<!-- ============================= 11 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 11</div>
+  <h2>Everything that went wrong</h2>
+  <p class="lede">Eight real problems, in the order they appeared. This is the honest part of the report — the part that is usually left out.</p>
+
+  <div class="card avoid">
+    <h4>1 · The API key was valid, but its project was suspended</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> every Gemini call returned <code>403 PERMISSION_DENIED</code> with the message that project 45850539897 had been suspended. The key itself authenticated correctly; the Google Cloud project behind it had been disabled.</p>
+    <p style="margin-bottom:0"><b>Fix:</b> none available from our side — only the project owner can restore it. So the app was built to detect this precisely, report it in one plain sentence, and fall back to the local analytic engine, labelled everywhere as <b>Offline analytic</b>. The moment a working key is placed in <code>.env</code>, the badge turns green and nothing else changes.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>2 · A dead proxy address in the machine's environment</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> connection refused on every request, even to a working endpoint.</p>
+    <p style="margin-bottom:0"><b>Cause:</b> the system had <code>GOOGLE_GEMINI_BASE_URL</code> set to <code>http://127.0.0.1:8082</code> with nothing listening there. <b>Fix:</b> the app removes those override variables at startup and pins the real API base explicitly, so a stray environment setting can never break it again.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>3 · Static files resolved to the wrong folder</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> <code>/static/scene.html</code> returned 404 while the file clearly existed.</p>
+    <p style="margin-bottom:0"><b>Cause:</b> the server was already rooted inside <code>static/</code>, so the path was being looked up as <code>static/static/scene.html</code>. <b>Fix:</b> a small path translation step strips the leading <code>/static/</code> before lookup. The visible URLs stayed pretty; the filesystem stayed simple.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>4 · The animation crashed on three of the seven regimes</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> black frame, frozen HUD, no error visible on screen. Bounce, Cratering and Hit-and-run simply did not draw.</p>
+    <p style="margin-bottom:0"><b>Cause:</b> a leftover variable named <code>m2</code> in the remnant-sizing code, which no longer existed after a refactor. <b>Fix:</b> the expression was simplified to use the remnant mass directly, and an error hook was added that writes any uncaught exception into an attribute on the page — which is how it was found in the first place.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>5 · 100% that was really 99.95%</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> the remnant tile rounded up to a flat "100%", which is a physical impossibility — something is always lost.</p>
+    <p style="margin-bottom:0"><b>Fix:</b> the formatter only prints "100%" above 99.995%, and otherwise shows 99.95%. A small thing that would have quietly undermined the whole page's credibility.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>6 · Two responses to the same question, one of them better</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> the on-screen briefing was fine but flat; a second call produced noticeably better prose.</p>
+    <p style="margin-bottom:0"><b>Fix:</b> rather than picking one, the page shows the interpreter's briefing when it is good and falls back to the physics module's own wording when it is not, with a label that always says which one you are reading.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>7 · Output limits kept cutting the code in half</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> writing the big files in one go repeatedly stopped mid-file, leaving broken pages.</p>
+    <p style="margin-bottom:0"><b>Fix:</b> work in small pieces. Large files were written in two or three passes with a marker placeholder for the next section. Slower, but it never produced a half-written page again.</p>
+  </div>
+
+  <div class="card avoid">
+    <h4>8 · GitHub said "No contributors"</h4>
+    <p style="margin-bottom:2mm"><b>Symptom:</b> after adding a co-maintainer, the sidebar showed one contributor, then briefly none at all.</p>
+    <p style="margin-bottom:0"><b>Cause:</b> GitHub computes repository statistics in the background and caches them. A commit authored by someone whose account is not yet linked appears as unattributed until the cache refreshes — and during a recompute the sidebar can temporarily render empty. <b>Fix:</b> the commit was authored with the collaborator's verified GitHub noreply address so it links to her account, statistics were polled until the endpoint returned 200 again, and ultimately the repository was recreated so the very first statistics run already included both people.</p>
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 11</div>
+</section>
+
+<!-- ============================= 12 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 12</div>
+  <h2>Publishing on GitHub</h2>
+  <p class="lede">A working site on your own laptop helps nobody else. This chapter is how it became a public repository — including the one genuinely confusing bit.</p>
+
+  <h3>Before the first commit</h3>
+  <p>Three files existed purely to make publishing safe:</p>
+  <ul>
+    <li><b>.gitignore</b> — excludes <code>.env</code>, <code>cache/</code>, <code>outputs/</code> and <code>__pycache__/</code>. This is the file that stops an API key from being uploaded to the internet, which is the single most common way these projects get compromised.</li>
+    <li><b>.env.example</b> — shows the shape of the configuration with an empty value, so a new person knows exactly what to supply.</li>
+    <li><b>README.md</b> — what the project is, how to run it, what every file does, and who worked on it.</li>
+  </ul>
+
+  <h3>The repository</h3>
+  <dl class="kv">
+    <dt>Name</dt><dd class="mono">planetary-impact-observatory</dd>
+    <dt>Owner</dt><dd>Alksri</dd>
+    <dt>Visibility</dt><dd>Public</dd>
+    <dt>Default branch</dt><dd class="mono">master</dd>
+    <dt>URL</dt><dd>github.com/Alksri/planetary-impact-observatory</dd>
+  </dl>
+  <p>It was created with the GitHub command-line tool from inside the project folder, which initialised the repository, added the remote named <code>origin</code>, and pushed the first commit in one step. Three commits exist:</p>
+  <table>
+    <thead><tr><th style="width:16%">Commit</th><th style="width:24%">Author</th><th>What it did</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1506e79</td><td>Alkesh Srivastava</td><td>Initial commit — the whole working prototype.</td></tr>
+      <tr><td class="n">e0082d8</td><td>sonakshisingha89-cmd</td><td>Added <code>CONTRIBUTORS.md</code> and a contributor section in the README.</td></tr>
+      <tr><td class="n">c0f93dc</td><td>Alkesh Srivastava</td><td>Housekeeping commit used to nudge GitHub into recomputing contributor statistics.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Adding a co-maintainer</h3>
+  <p>She was invited as a <b>collaborator with write permission</b>, which is enough to push branches and open pull requests, but not enough to delete the repository or change its settings. After the repository was recreated later in the day, the invitation had to be sent again and accepted again — invitations belong to a specific repository, and that repository had been replaced.</p>
+
+  <h3>The contributor puzzle, properly explained</h3>
+  <p>Being a collaborator and being listed as a <i>contributor</i> are two different things on GitHub:</p>
+  <ul>
+    <li><b>Collaborator</b> = permission. It is a list in Settings, and it grants access.</li>
+    <li><b>Contributor</b> = credit. It is computed from commits, by matching the email address on each commit to a GitHub account.</li>
+  </ul>
+  <p>So granting access alone does not put a name on the sidebar. There has to be at least one commit whose author email belongs to that person's account. Her GitHub noreply address was used — a form of the shape <span class="mono" style="font-size:8.5pt">340876583+sonakshisingha89-cmd@users.noreply.github.com</span> — and the API confirmed GitHub linked the commit to her account immediately.</p>
+  <p>What did <i>not</i> update immediately was the sidebar, because GitHub caches those statistics per repository, and the cache was still holding a snapshot from before her commit existed. The proof was in the numbers: the sidebar credited one person with one commit when two commits existed. Two paths were available — wait for the cache, or start clean. We chose the clean start: delete the repository, recreate it under the same name, push the same history, and let the very first statistics run include both authors. That worked, and the page now lists both of you.</p>
+
+  <div class="note warn">
+    <b>One thing to be careful about.</b> Recreating a repository deletes its stars, watches, forks, issues, releases and settings, and it breaks every existing clone and every link that pointed at a branch. Here it was safe because the repository was sixteen minutes old, private in effect (nobody had forked it), and the full history existed locally. Never do this to a repository other people depend on.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 12</div>
+</section>
+
+<!-- ============================= 13 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 13</div>
+  <h2>Run it yourself</h2>
+  <p class="lede">No build step, no package manager beyond one library, no configuration required to see it work.</p>
+
+  <h3>What you need</h3>
+  <ul>
+    <li>Python 3.10 or newer. This build was tested on 3.14.6.</li>
+    <li>One package: <code>google-genai</code>. Nothing else — the server itself uses only the Python standard library.</li>
+    <li>A modern browser. Chrome or Edge recommended, because the animation leans on canvas gradients.</li>
+  </ul>
+
+  <h3>The five steps</h3>
+  <ol class="steps">
+    <li><b>Open a terminal in the project folder.</b> On Windows, right-click the <code>planetary-impact</code> folder and choose "Open in Terminal".</li>
+    <li><b>Install the one dependency.</b><br><code>pip install google-genai</code></li>
+    <li><b>Add your key (optional for the offline engine).</b> Copy <code>.env.example</code> to <code>.env</code> and put your key on the <code>GEMINI_API_KEY=</code> line. If you skip this, the site still works and says it is offline.</li>
+    <li><b>Start the server.</b><br><code>python app.py</code><br>You will see a banner with the engine it detected and the address it chose.</li>
+    <li><b>Open the link.</b> <code>http://127.0.0.1:8000</code> — or whatever port the banner printed if 8000 was busy.</li>
+  </ol>
+
+  <h3>What the banner tells you</h3>
+  <pre style="font-family:'Cascadia Mono',monospace;font-size:8.6pt;line-height:1.5;background:#f6f8fb;border:1px solid #e1e8f2;border-radius:2mm;padding:4mm 4.5mm;margin:0 0 4mm;white-space:pre-wrap">IMPACT — Planetary Collision Observatory
+----------------------------------------------
+Engine   : OFFLINE FALLBACK (analytic)
+           &lt;one line explaining exactly why&gt;
+Open     : http://127.0.0.1:8000
+Stop     : Ctrl+C</pre>
+  <p>If it says <b>GEMINI LIVE</b> instead, your key worked and the analyst is a real model. Either way the site behaves identically; only the label and the depth of the briefing change.</p>
+
+  <h3>Things to try first</h3>
+  <ul>
+    <li>Open the Simulator and press <b>Run the Theia benchmark</b> — expect gold, <i>Accretion</i>, low confidence.</li>
+    <li>Switch the preset to <b>DART</b> and predict again — expect violet, <i>Cratering</i>, and a note that the mass ratio decides it.</li>
+    <li>Take Theia and raise the speed from 9.7 to 14 km/s. Watch the regime cross from Accretion into Disruption.</li>
+    <li>Open <code>/scene.html?demo=SUPERCATASTROPHIC&amp;t=1.6</code> on its own to watch the most violent animation full-screen.</li>
+    <li>Reload the same prediction twice and look for the <b>cached</b> tag next to the time.</li>
+  </ul>
+
+  <h3>Stopping it</h3>
+  <p><code>Ctrl+C</code> in the terminal. Nothing is installed as a service; nothing starts on boot; closing the terminal is enough.</p>
+
+  <div class="end">IMPACT — Project Report · Chapter 13</div>
+</section>
+
+<!-- ============================= 14 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 14</div>
+  <h2>Switching on live Gemini</h2>
+  <p class="lede">One line in one file, then a restart. No code changes, no configuration beyond the key.</p>
+
+  <ol class="steps">
+    <li><b>Get a key from a Google Cloud project in good standing.</b> The key used during this build was valid, but its project was suspended, which no amount of retrying can fix. A fresh key from a working project is all that is needed.</li>
+    <li><b>Put it in <code>planetary-impact/.env</code>:</b><br><code>GEMINI_API_KEY=your_new_key_here</code></li>
+    <li><b>Restart the server.</b> Stop with <code>Ctrl+C</code>, then run <code>python app.py</code> again.</li>
+    <li><b>Check the badge.</b> The banner should say <b>GEMINI LIVE</b>, and the pill in the site navigation turns green with the analyst model's name under it.</li>
+  </ol>
+
+  <h3>What changes when it is live</h3>
+  <table>
+    <thead><tr><th style="width:34%">Behaviour</th><th>Offline</th><th>Gemini live</th></tr></thead>
+    <tbody>
+      <tr><td>Who writes the forecast</td><td>Python decision tree</td><td>A Gemini pro model, then checked</td></tr>
+      <tr><td>Referee</td><td>Internal consistency checks</td><td>A second Gemini model re-deriving the numbers</td></tr>
+      <tr><td>Briefing</td><td>Template-driven, precise</td><td>Written prose, often more readable</td></tr>
+      <tr><td>Speed</td><td>Under 50 ms</td><td>Roughly 2–8 seconds</td></tr>
+      <tr><td>Determinism</td><td>Perfect — same input, same answer</td><td>Statistical — wording may vary slightly</td></tr>
+      <tr><td>Caching</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Optional settings</h3>
+  <p>Also recognised in <code>.env</code>: <code>GEMINI_MODEL</code> to pin the analyst model, <code>GEMINI_CHEAP</code> to pin the referee, and <code>PORT</code> to choose a fixed port instead of scanning. Left alone, model discovery picks the strongest available pro model and the cheapest available flash model, which is the right default.</p>
+
+  <div class="note">
+    <b>A note on cost.</b> Each prediction is a small number of short calls, so a handful of runs costs fractions of a cent. The referee is deliberately a cheap model for exactly this reason: it runs on every request, so it has to be the one that costs least.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 14</div>
+</section>
+
+<!-- ============================= 15 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 15</div>
+  <h2>Honest limits</h2>
+  <p class="lede">A prototype that overstates itself is worse than no prototype. Here is exactly what this is and is not.</p>
+
+  <h3>What it is</h3>
+  <ul>
+    <li>A <b>first-order classifier</b>. It answers "which of seven regimes is this?" using the standard comparison quantities, which is genuinely how planetary scientists frame the question before running a heavy simulation.</li>
+    <li>A <b>teaching tool</b>. The numbers on screen are real numbers from real formulas; the explanations are written for people who have never seen them before.</li>
+    <li>A <b>demonstration of a pipeline</b>. Structured model output, validated, refereed, repaired, narrated, cached and logged — a pattern that transfers to any domain, not just planets.</li>
+  </ul>
+
+  <h3>What it is not</h3>
+  <ul>
+    <li><b>Not an N-body or SPH simulation.</b> No particle cloud, no equation of state, no thermal history. The animation is a visualisation of the verdict, not a solution of it.</li>
+    <li><b>Not mission-grade.</b> Nothing here should inform a spacecraft trajectory or a hazard assessment.</li>
+    <li><b>Not valid for gas giants.</b> Jupiter has no surface to crater, which the app flags explicitly rather than guessing.</li>
+    <li><b>Not a substitute for the literature.</b> The thresholds used are standard but simplified; real work uses far more careful material models.</li>
+  </ul>
+
+  <h3>Known rough edges</h3>
+  <table>
+    <thead><tr><th style="width:34%">Edge</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Very small impactors</td><td>Float precision starts to bite below roughly 100 kg; the server rejects rather than returns nonsense.</td></tr>
+      <tr><td>Extreme mass ratios</td><td>Cratering is correct but the animation cannot show a 1-in-10-million ratio honestly, so the impactor is drawn larger than life to remain visible.</td></tr>
+      <tr><td>Boundary cases</td><td>Near a threshold, confidence drops and a warning appears — but the label is still a single word, because a UI cannot show a probability cloud.</td></tr>
+      <tr><td>Offline briefing</td><td>Precise and structured, but it reads like a well-written report rather than a person explaining it.</td></tr>
+      <tr><td>Localhost only</td><td>The server binds to 127.0.0.1, so it is not reachable from a phone on the same network without a deliberate change.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="end">IMPACT — Project Report · Chapter 15</div>
+</section>
+
+<!-- ============================= 16 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 16</div>
+  <h2>What we would build next</h2>
+  <p class="lede">In rough order of value for effort.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>1 · A shareable result link</h4>
+      <p class="small" style="margin:0">Encode the inputs in the URL so a prediction can be sent to someone else and re-run exactly. The hash cache already contains everything needed.</p>
+    </div>
+    <div class="card">
+      <h4>2 · A comparison view</h4>
+      <p class="small" style="margin:0">Two scenarios side by side, with the diagnostics diffed. Changing one variable and watching the regime flip is the single best teaching moment this project has.</p>
+    </div>
+    <div class="card">
+      <h4>3 · An outcome map</h4>
+      <p class="small" style="margin:0">A small chart of speed against angle, coloured by regime, with your scenario plotted on it. Turns seven discrete answers into one picture.</p>
+    </div>
+    <div class="card">
+      <h4>4 · Real element colours</h4>
+      <p class="small" style="margin:0">Let a user pick the actual materials (iron core, silicate mantle, water ice) and derive the palette and the strength from that, instead of three drop-downs.</p>
+    </div>
+    <div class="card">
+      <h4>5 · A test suite</h4>
+      <p class="small" style="margin:0">Twenty known scenarios with expected regimes, run as a regression check. Any change that breaks Theia should fail loudly instead of quietly.</p>
+    </div>
+    <div class="card">
+      <h4>6 · Host it for real</h4>
+      <p class="small" style="margin:0">A small container behind a domain, with the key kept server-side. The code is already compatible; it needs a host and a secrets store.</p>
+    </div>
+  </div>
+
+  <div class="note good" style="margin-top:2mm">
+    <b>If only one thing gets built next</b>, make it the comparison view. Everything else improves the product; that one improves the understanding, and understanding is the entire point of the project.
+  </div>
+
+  <div class="end">IMPACT — Project Report · Chapter 16</div>
+</section>
+
+<!-- ============================= 17 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 17</div>
+  <h2>Full timeline of work</h2>
+  <p class="lede">Everything that was actually done, in order, including the dead ends.</p>
+
+  <table>
+    <thead><tr><th style="width:7%">#</th><th style="width:38%">Step</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Read the procedure document</td><td>Extracted the rules, the decision tree and the required formulas.</td></tr>
+      <tr><td class="n">2</td><td>Wrote a new, expanded procedure PDF</td><td>A 27-page specification document with build scripts, used as the blueprint.</td></tr>
+      <tr><td class="n">3</td><td>Checked the machine</td><td>Python 3.14.6, <code>google-genai</code> 2.12.1, pydantic 2.13.4, Chrome and Edge available.</td></tr>
+      <tr><td class="n">4</td><td>Tested the supplied key</td><td>Authenticated, but the backing project is suspended. A blocker, discovered early.</td></tr>
+      <tr><td class="n">5</td><td>Wrote the five prompts</td><td>Analyst, critic, repair, interpreter, simulator — each with an explicit contract.</td></tr>
+      <tr><td class="n">6</td><td>Wrote the schemas and validator</td><td>A forecast shape that both the model and Python can enforce.</td></tr>
+      <tr><td class="n">7</td><td>Wrote the offline analytic engine</td><td>The decision tree in Python, with confidence, warnings and flip suggestions.</td></tr>
+      <tr><td class="n">8</td><td>Wrote the server</td><td>Routing, validation, Gemini pipeline, cache, logs, automatic port selection.</td></tr>
+      <tr><td class="n">9</td><td>Wrote the animation engine</td><td>Canvas loop, seeded randomness, four phases, seven regime behaviours, HUD.</td></tr>
+      <tr><td class="n">10</td><td>Wrote the first interface</td><td>Single-page layout with the encounter builder and results.</td></tr>
+      <tr><td class="n">11</td><td>Fixed the static path bug and the port fallback</td><td>Pages served correctly on the first free port.</td></tr>
+      <tr><td class="n">12</td><td>Tested the API end to end</td><td>Four presets returned the expected regimes; invalid inputs returned readable errors.</td></tr>
+      <tr><td class="n">13</td><td>Started visual verification</td><td>Headless Chrome screenshots; found the hero too dim and the orbits too faint.</td></tr>
+      <tr><td class="n">14</td><td>Tuned the hero planet</td><td>Brighter core, stronger trails, larger orbit radius, more halo.</td></tr>
+      <tr><td class="n">15</td><td>Found the animation crash</td><td>An undefined variable killed three of seven regimes. Fixed and re-tested all seven.</td></tr>
+      <tr><td class="n">16</td><td>Rebuilt the project as a five-page site</td><td>Shared stylesheet and script extracted; Home, Simulator, Atlas and How It Works written.</td></tr>
+      <tr><td class="n">17</td><td>Made the animation substantially more realistic</td><td>Sphere shading, surface detail, atmosphere, shockwave rings, cooling embers, smoke pass.</td></tr>
+      <tr><td class="n">18</td><td>Wrote README and CONTRIBUTORS</td><td>Run instructions, file map, team credit.</td></tr>
+      <tr><td class="n">19</td><td>Published to GitHub</td><td>Public repository, three commits, secrets excluded.</td></tr>
+      <tr><td class="n">20</td><td>Added a co-maintainer</td><td>Write access granted, then granted again after the repository was recreated.</td></tr>
+      <tr><td class="n">21</td><td>Solved the contributor credit problem</td><td>Commit authored with her verified noreply address; repository recreated so fresh statistics include both.</td></tr>
+      <tr><td class="n">22</td><td>Wrote this report</td><td>The document you are reading.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="end">IMPACT — Project Report · Chapter 17</div>
+</section>
+
+<!-- ============================= 18 ============================= -->
+<section class="chapter">
+  <div class="chap-no">Chapter 18</div>
+  <h2>Quick reference card</h2>
+  <p class="lede">Everything you might need to look up later, on one spread.</p>
+
+  <h3>Addresses</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:42%">Site (local)</td><td class="n">http://127.0.0.1:8000</td></tr>
+      <tr><td>Home</td><td class="n">/index.html</td></tr>
+      <tr><td>Simulator</td><td class="n">/simulate.html</td></tr>
+      <tr><td>Regime atlas</td><td class="n">/atlas.html</td></tr>
+      <tr><td>How it works</td><td class="n">/about.html</td></tr>
+      <tr><td>Animation, full screen</td><td class="n">/scene.html?demo=ACCRETION&amp;t=2.2</td></tr>
+      <tr><td>Repository</td><td class="n">github.com/Alksri/planetary-impact-observatory</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Commands</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:42%">Install the one dependency</td><td class="n">pip install google-genai</td></tr>
+      <tr><td>Start the server</td><td class="n">python app.py</td></tr>
+      <tr><td>Force a fixed port</td><td class="n">PORT=8080 python app.py</td></tr>
+      <tr><td>Stop it</td><td class="n">Ctrl+C</td></tr>
+      <tr><td>Check the engine</td><td class="n">curl /api/status</td></tr>
+    </tbody>
+  </table>
+
+  <h3>API, in three lines</h3>
+  <pre style="font-family:'Cascadia Mono',monospace;font-size:8.4pt;line-height:1.55;background:#0b1a2e;color:#dbe6f4;border-radius:2mm;padding:4mm 4.5mm;margin:0 0 4mm;white-space:pre-wrap">POST /predict      { "m1_kg": 6.4e23, "r1_km": 3400, "m2_kg": 6.0e24,
+                     "r2_km": 6371, "v_kms": 9.7, "angle_deg": 45,
+                     "b": 0.4, "spin1_h": 6, "spin2_h": 5,
+                     "comp1": "rock", "comp2": "rock",
+                     "strength1": "rubble", "strength2": "rubble" }
+
+GET  /api/status   → { "engine": "offline" | "gemini", "detail": "..." }</pre>
+
+  <h3>Valid ranges</h3>
+  <table>
+    <thead><tr><th style="width:34%">Field</th><th style="width:30%">Range</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Mass</td><td class="n">100 – 10<sup>28</sup> kg</td><td>From a spacecraft to a giant planet</td></tr>
+      <tr><td>Radius</td><td class="n">10<sup>-4</sup> – 10<sup>5</sup> km</td><td>Impactors from a metre to a star</td></tr>
+      <tr><td>Speed</td><td class="n">0.01 – 200 km/s</td><td>Beyond this, relativistic effects matter</td></tr>
+      <tr><td>Angle</td><td class="n">0 – 90°</td><td>90° is head-on</td></tr>
+      <tr><td>Impact parameter</td><td class="n">0 – 1</td><td>0 is central, 1 grazes</td></tr>
+      <tr><td>Spin</td><td class="n">0 – 1000 hours</td><td>0 means "not rotating"</td></tr>
+      <tr><td>Radius ratio</td><td class="n">r<sub>1</sub> ≤ 12 × r<sub>2</sub></td><td>The target must be the larger body</td></tr>
+    </tbody>
+  </table>
+
+  <h3>People</h3>
+  <table>
+    <tbody>
+      <tr><td style="width:34%">Project lead</td><td>Alkesh Srivastava — <span class="mono">@Alksri</span></td></tr>
+      <tr><td>Co-maintainer</td><td>sonakshisingha89-cmd — write access, contributor credit</td></tr>
+      <tr><td>AI layer</td><td>Google Gemini, via the official <span class="mono">google-genai</span> Python SDK</td></tr>
+      <tr><td>Everything else</td><td>Python standard library · HTML · CSS · Canvas 2D</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note good" style="margin-top:3mm">
+    <b>The one sentence to remember.</b> Give it two bodies and it will tell you which of seven things happens, show you why, and then draw the crash — and it will tell you honestly which engine answered.
+  </div>
+
+  <div class="end">IMPACT — Project Report · End · December 2026</div>
+</section>
+
+</body>
+</html>
