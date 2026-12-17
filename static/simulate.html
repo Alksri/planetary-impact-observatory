@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulator — IMPACT</title>
+<meta name="description" content="Build a planetary collision scenario, forecast the outcome with Gemini, and watch a live 2D impact replay.">
+<meta name="theme-color" content="#040912">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23040912'/%3E%3Cellipse cx='20' cy='21' rx='16' ry='5.5' transform='rotate(-22 20 21)' fill='none' stroke='%23e2b24a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23e2b24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.sim-hero{padding:38px 0 10px}
+.sim-hero .lead{max-width:720px}
+.workspace{display:grid;grid-template-columns:390px minmax(0,1fr);gap:22px;align-items:start;padding:24px 0 10px}
+.panel{position:sticky;top:86px;border-radius:22px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 40px 80px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.045);padding:22px 20px 18px}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.panel-head h2{margin:8px 0 0;font-size:22px;font-weight:650;letter-spacing:-.015em}
+.ghost-btn{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;transition:.2s;margin-top:2px}
+.ghost-btn:hover{color:var(--ink);border-color:var(--line2)}
+.preset{margin-bottom:6px}
+.preset label,.field label{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:6px;letter-spacing:.005em}
+.unit{font:600 9.5px/1 var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.select-wrap{position:relative}
+.select-wrap::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;margin-top:-5px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);pointer-events:none}
+select,input[type=text]{width:100%;height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(4,10,20,.72);font:500 13px/1 var(--mono);color:var(--ink);transition:border-color .18s,box-shadow .18s,background .18s;outline:none}
+select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13.5px}
+select option{background:#0a1424;color:var(--ink)}
+select:hover,input[type=text]:hover{border-color:var(--line2)}
+select:focus-visible,input[type=text]:focus{border-color:rgba(226,178,74,.7);box-shadow:0 0 0 3px rgba(226,178,74,.14);background:rgba(8,16,30,.92)}
+input.bad{border-color:rgba(242,107,94,.75);box-shadow:0 0 0 3px rgba(242,107,94,.12)}
+.preset-note{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);min-height:39px}
+fieldset{border:0;margin:0;padding:16px 0 4px;border-top:1px solid var(--line);min-width:0}
+legend{float:left;width:100%;display:flex;align-items:center;gap:9px;padding:0;margin:0 0 12px;font-size:13.5px;font-weight:650;letter-spacing:.005em;color:var(--ink)}
+legend+*{clear:both}
+.idx{font:700 9.5px/1 var(--mono);color:var(--gold);letter-spacing:.08em}
+legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 11px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 10px;margin-bottom:11px}
+.field{min-width:0}
+.group-hint{margin:11px 0 0;font-size:11.5px;line-height:1.5;color:var(--dim)}
+.group-hint em{font-style:normal;color:var(--muted);font-family:var(--mono);font-size:11px}
+.form-error{margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid rgba(242,107,94,.35);background:rgba(242,107,94,.08);font-size:12.5px;line-height:1.5;color:#ffb3a9}
+.predict{position:relative;width:100%;height:52px;margin-top:16px;border:0;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:linear-gradient(180deg,#f3ca66,#d9a43c);color:#1b1305;font-weight:700;font-size:14.5px;letter-spacing:.005em;box-shadow:0 14px 34px -12px rgba(226,178,74,.6),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .18s var(--ease),filter .18s,box-shadow .18s}
+.predict:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.predict:disabled{cursor:progress;filter:saturate(.8) brightness(.94);transform:none}
+.predict .ic{font-family:var(--mono);font-size:16px;line-height:1;transition:transform .2s var(--ease)}
+.predict:hover .ic{transform:translateX(3px)}
+.predict .spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(27,19,5,.25);border-top-color:#1b1305;animation:spin .7s linear infinite}
+.predict.loading .spin{display:block}
+.predict.loading .ic{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.engine-note,.progress-note{margin:12px 2px 0;font-size:11.5px;line-height:1.55;color:var(--dim);display:flex;gap:8px;align-items:flex-start}
+.engine-note i,.progress-note i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:5px;opacity:.85}
+.progress-note{color:var(--ink2);margin-top:0}
+.engine-note b{color:var(--muted);font-weight:600}
+
+.results{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:84px}
+.scene-card{position:relative;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:#040912;aspect-ratio:16/10;box-shadow:0 44px 90px -44px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.025)}
+.scene-card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.scene-overlay-badge{position:absolute;left:16px;bottom:16px;z-index:2;padding:9px 12px;border-radius:10px;background:rgba(6,12,22,.68);border:1px solid rgba(160,190,230,.14);backdrop-filter:blur(8px);font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.scene-veil{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(4,9,18,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:20px}
+.results.is-loading .scene-veil{opacity:1}
+.scene-veil span{font:600 10.5px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);max-width:82%}
+.orbit-spin{position:relative;width:60px;height:60px;border-radius:50%;border:1px solid rgba(160,190,230,.18);flex:none}
+.orbit-spin::before{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#e2b24a 50%,#a8641c);box-shadow:0 0 24px rgba(226,178,74,.6)}
+.orbit-spin i{position:absolute;inset:-5px;animation:spin 1.5s linear infinite}
+.orbit-spin i::after{content:"";position:absolute;top:-3px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#dff0ff,#6ea8e0 60%,#274b78);box-shadow:0 0 10px rgba(120,180,255,.8)}
+.card{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.78),rgba(8,16,30,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -36px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.035)}
+.results.ready .reveal{animation:rise .55s var(--ease) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.empty{padding:28px 28px 26px}
+.empty h2{margin:10px 0 0;font-size:clamp(22px,2.2vw,28px);font-weight:650;letter-spacing:-.02em}
+.empty p{margin:12px 0 0;font-size:14px;line-height:1.72;color:var(--muted);max-width:68ch}
+.empty-steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 22px}
+.empty-steps span{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(5,11,22,.5);font:600 9.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--ink2)}
+.empty-steps b{color:var(--gold);font-weight:700}
+.btn-ghost{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(226,178,74,.42);background:rgba(226,178,74,.07);color:var(--gold2);font-weight:650;font-size:13.5px;cursor:pointer;transition:.2s var(--ease)}
+.btn-ghost:hover{background:rgba(226,178,74,.14);border-color:rgba(226,178,74,.7);transform:translateY(-1px)}
+.btn-ghost span{font-family:var(--mono);transition:transform .2s var(--ease)}
+.btn-ghost:hover span{transform:translateX(3px)}
+.results.is-loading .empty{opacity:.35;pointer-events:none}
+.verdict{padding:22px 24px 22px;overflow:hidden;border-color:color-mix(in srgb,var(--rc) 28%,var(--line))}
+.verdict::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--rc),transparent);opacity:.9;z-index:1}
+.verdict::after{content:"";position:absolute;width:420px;height:420px;right:-140px;top:-230px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 24%,transparent),transparent 66%);pointer-events:none}
+.verdict>*{position:relative;z-index:2}
+.v-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.v-spacer{flex:1 1 8px}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:8px 14px 8px 12px;border-radius:999px;font:700 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 44%,transparent);background:color-mix(in srgb,var(--rc) 13%,transparent);box-shadow:0 0 28px -8px color-mix(in srgb,var(--rc) 65%,transparent);white-space:nowrap}
+.badge i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(6,12,24,.5);font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;cursor:default}
+.chip.ok{color:#9fe3ad;border-color:rgba(123,216,143,.3)}
+.chip.bad{color:#ff9a8f;border-color:rgba(242,107,94,.36)}
+.chip.gemini{color:var(--gold2);border-color:rgba(226,178,74,.34);background:rgba(226,178,74,.06)}
+.chip.offline{color:var(--gold2);border-color:rgba(226,178,74,.28);background:rgba(226,178,74,.05)}
+.chip.conf-high{color:#9fe3ad;border-color:rgba(123,216,143,.28)}
+.chip.conf-medium{color:#f0cf86;border-color:rgba(226,178,74,.3)}
+.chip.conf-low{color:#ff9a8f;border-color:rgba(242,107,94,.32)}
+.verdict h2{margin:16px 0 0;font-size:clamp(22px,2.3vw,30px);font-weight:650;letter-spacing:-.022em;line-height:1.15;color:#f5f8fc}
+.v-what{margin:10px 0 0;font-size:14.5px;line-height:1.64;color:var(--ink2);max-width:76ch}
+.v-flip{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,178,74,.18);background:linear-gradient(90deg,rgba(226,178,74,.085),rgba(226,178,74,.015));font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.v-flip .k{flex:none;font:700 9.5px/1.65 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{position:relative;padding:15px 15px 15px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(13,24,43,.76),rgba(8,15,28,.76));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;transition:border-color .25s,transform .25s var(--ease);--mc:var(--gold)}
+.tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tile-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:13px}
+.tile-label{font:600 9.5px/1.2 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tile-sym{font:600 10px/1 var(--mono);color:var(--dim);white-space:nowrap}
+.tile-val{font:600 25px/1.05 var(--mono);letter-spacing:-.035em;color:#f3f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-val sup{font-size:.56em;vertical-align:super;letter-spacing:0;color:var(--ink2);margin-left:1px}
+.tile-val small{font-size:.62em;color:var(--muted);font-weight:600;letter-spacing:-.01em}
+.tile-sub{margin-top:8px;font-size:11.5px;line-height:1.42;color:var(--muted);min-height:2.85em}
+.meter{position:relative;height:4px;margin-top:10px;border-radius:99px;background:rgba(160,190,230,.13)}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;width:0;background:linear-gradient(90deg,#5ec8e5,#e2b24a);transition:width 1s var(--ease)}
+.tile.t-q .fill{background:linear-gradient(90deg,#5ec8e5,#e2b24a 55%,#f26b5e)}
+.tile.t-v .fill{background:linear-gradient(90deg,#3d8fb0,#7fd8f0)}
+.tile.t-m .fill{background:linear-gradient(90deg,#a97f2c,#f5d78a)}
+.tile.t-l .fill{background:linear-gradient(90deg,#5b6fb5,#b8a1e3)}
+.meter .notch{position:absolute;top:-3px;bottom:-3px;width:1.5px;border-radius:2px;background:rgba(238,243,250,.5);transform:translateX(-50%)}
+.meter .mark{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #0a1424;box-shadow:0 0 0 2px var(--mc),0 0 14px var(--mc);transform:translate(-50%,-50%);left:0;transition:left 1s var(--ease)}
+.briefing{padding:22px 24px 22px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.copy-btn{font:600 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer;transition:.2s;white-space:nowrap}
+.copy-btn:hover{color:var(--ink);border-color:var(--line2)}
+.brief-head{margin:0 0 8px;font-size:17px;font-weight:650;letter-spacing:-.012em;color:var(--ink)}
+.brief-text{margin:0;font-size:15.5px;line-height:1.72;color:#dbe5f2}
+.brief-unc{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--muted)}
+.brief-unc .k{flex:none;font:700 9.5px/1.7 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.details{padding:22px 24px 20px}
+.details h3{margin:9px 0 2px;font-size:20px;font-weight:650;letter-spacing:-.015em}
+.spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;margin:14px 0 0}
+.spec>div{padding:11px 0 11px;border-top:1px solid var(--line);min-width:0}
+.spec dt{font:600 9.5px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+.spec dd{margin:5px 0 0;font-size:14px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere}
+.note{margin-top:14px;padding:13px 15px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(5,11,22,.42)}
+.note .k{display:block;font:700 9.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.note p{margin:0;font-size:13.5px;line-height:1.62;color:var(--ink2)}
+.note.warn{border-color:rgba(226,178,74,.26);background:rgba(226,178,74,.05)}
+.note ul{margin:0;padding-left:17px;display:grid;gap:6px;font-size:13px;line-height:1.58;color:var(--ink2)}
+.note li::marker{color:var(--gold)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:500 12px/1.55 var(--mono);color:var(--muted)}
+.log li{position:relative;padding-left:16px;overflow-wrap:anywhere}
+.log li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.7}
+.log li.ok{color:#9fe3ad}
+.log li.ok::before{background:var(--green);opacity:1}
+details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+details.more summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font:600 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink2);transition:color .2s;user-select:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-left:2px}
+details.more[open] summary::before{transform:rotate(45deg)}
+.more-body{padding-top:12px}
+.more-body p{margin:0;font-size:13.5px;line-height:1.68;color:var(--ink2)}
+.formulas{display:grid;gap:7px;margin-top:14px}
+.frow{display:grid;grid-template-columns:190px minmax(0,1fr);gap:12px;font:500 11.5px/1.55 var(--mono);color:var(--muted)}
+.frow b{color:var(--ink2);font-weight:600;overflow-wrap:anywhere}
+@media (max-width:1100px){.workspace{grid-template-columns:344px minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.workspace{grid-template-columns:1fr}.panel{position:static}}
+@media (max-width:680px){.scene-card{aspect-ratio:4/3}.tiles{grid-template-columns:1fr}.spec{grid-template-columns:1fr}.frow{grid-template-columns:1fr;gap:2px}.v-flip,.brief-unc{flex-direction:column;gap:4px}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="bg-neb" aria-hidden="true"></div>
+<div class="page">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/index.html" aria-label="IMPACT home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><radialGradient id="plg" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff4d2"/><stop offset=".42" stop-color="#e2b24a"/><stop offset="1" stop-color="#7c4d14"/></radialGradient></defs><ellipse cx="20" cy="20.5" rx="17.5" ry="5.6" transform="rotate(-22 20 20.5)" stroke="#e2b24a" stroke-opacity=".45" stroke-width="1.5"/><circle cx="20" cy="20" r="9.6" fill="url(#plg)"/><path d="M2.9 25.9c5.2 3 12.6 2.8 19.4.3" stroke="#f0c766" stroke-width="1.9" stroke-linecap="round"/><circle cx="33.6" cy="9.2" r="1.5" fill="#9fd0ec"/></svg>
+      <span class="brand-name">IMPACT</span><span class="brand-sub">Planetary Collision Observatory</span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a class="nav-link" data-page="index.html" href="/index.html">Home</a>
+        <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+        <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+        <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+      </nav>
+      <span class="engine-pill" id="enginePill" title="Checking engine…"><i></i><span id="enginePillText">Checking…</span><b id="enginePillModel"></b></span>
+      <a class="nav-cta" href="/simulate.html"><span class="lbl">Simulator</span> <span class="arr">→</span></a>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="sim-hero">
+    <p class="eyebrow">Collision simulator</p>
+    <h1>Build the impact. <span class="gold-text">Watch the outcome.</span></h1>
+    <p class="lead">Choose a real preset or define your own two-body encounter. IMPACT forecasts the regime, validates the numbers, and replays the collision in a deterministic planet animation.</p>
+  </section>
+
+  <section class="workspace" id="workspace" aria-label="Impact workbench">
+    <aside class="panel" id="formPanel" aria-labelledby="builderTitle">
+      <div class="panel-head">
+        <div><p class="eyebrow-sm">Encounter builder</p><h2 id="builderTitle">Set the collision</h2></div>
+        <button type="button" class="ghost-btn" id="resetBtn" title="Restore the selected preset's values">Reset</button>
+      </div>
+      <form id="impactForm" novalidate autocomplete="off">
+        <div class="preset">
+          <label for="preset">Preset encounter</label>
+          <div class="select-wrap">
+            <select id="preset">
+              <option value="theia">Theia → early Earth (Moon-forming)</option>
+              <option value="dart">DART → Dimorphos</option>
+              <option value="chicxulub">Chicxulub → Earth</option>
+              <option value="sl9">Shoemaker–Levy 9 → Jupiter</option>
+            </select>
+          </div>
+          <p class="preset-note" id="presetNote"></p>
+        </div>
+        <fieldset>
+          <legend><span class="idx">01</span>Bodies<span class="tag">who hits what</span></legend>
+          <div class="grid2">
+            <div class="field"><label for="f_m1_kg">Impactor mass <span class="unit">kg</span></label><input id="f_m1_kg" name="m1_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_r1_km">Impactor radius <span class="unit">km</span></label><input id="f_r1_km" name="r1_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_m2_kg">Target mass <span class="unit">kg</span></label><input id="f_m2_kg" name="m2_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_r2_km">Target radius <span class="unit">km</span></label><input id="f_r2_km" name="r2_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <p class="group-hint">Earth is 5.97 × 10²⁴ kg with a 6,371 km radius. Scientific notation like <em>6.4e23</em> is fine.</p>
+        </fieldset>
+        <fieldset>
+          <legend><span class="idx">02</span>Encounter<span class="tag">how they meet</span></legend>
+          <div class="grid3">
+            <div class="field"><label for="f_v_kms">Speed <span class="unit">km/s</span></label><input id="f_v_kms" name="v_kms" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_angle_deg">Angle <span class="unit">deg</span></label><input id="f_angle_deg" name="angle_deg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_b">Parameter b <span class="unit">0–1</span></label><input id="f_b" name="b" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="f_spin1_h">Impactor spin <span class="unit">hours</span></label><input id="f_spin1_h" name="spin1_h" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_spin2_h">Target spin <span class="unit">hours</span></label><input id="f_spin2_h" name="spin2_h" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <p class="group-hint">Angle 90° is head-on. <em>b = 0</em> is dead centre, <em>b = 1</em> just grazes the limb.</p>
+        </fieldset>
+        <fieldset>
+          <legend><span class="idx">03</span>Materials<span class="tag">what they are made of</span></legend>
+          <div class="grid2">
+            <div class="field"><label for="f_comp1">Impactor makeup</label><div class="select-wrap"><select id="f_comp1" name="comp1"><option value="rock">Rock</option><option value="ice">Ice</option><option value="iron">Iron</option></select></div></div>
+            <div class="field"><label for="f_comp2">Target makeup</label><div class="select-wrap"><select id="f_comp2" name="comp2"><option value="rock">Rock</option><option value="ice">Ice</option><option value="iron">Iron</option></select></div></div>
+            <div class="field"><label for="f_strength1">Impactor strength</label><div class="select-wrap"><select id="f_strength1" name="strength1"><option value="intact">Intact</option><option value="fractured">Fractured</option><option value="rubble">Rubble pile</option></select></div></div>
+            <div class="field"><label for="f_strength2">Target strength</label><div class="select-wrap"><select id="f_strength2" name="strength2"><option value="intact">Intact</option><option value="fractured">Fractured</option><option value="rubble">Rubble pile</option></select></div></div>
+          </div>
+          <p class="group-hint">Strength sets the disruption threshold <em>Q*_D</em>: intact ×30, fractured ×5, rubble ×1.</p>
+        </fieldset>
+        <div class="form-error" id="formError" role="alert" hidden></div>
+        <button type="submit" class="predict" id="predictBtn"><span class="spin" aria-hidden="true"></span><span class="label" id="predictLabel">Predict the outcome</span><span class="ic" aria-hidden="true">→</span></button>
+        <p class="engine-note" id="engineNote"><i></i><span>Checking which engine is available…</span></p>
+        <p class="progress-note" id="progressNote" role="status" aria-live="polite" hidden><i></i><span id="progressText"></span></p>
+      </form>
+    </aside>
+
+    <div class="results" id="results" aria-busy="false">
+      <div class="scene-card">
+        <iframe id="scene" src="/scene.html?demo=ACCRETION&t=2.2" title="Animated 2D replay of the predicted collision" loading="eager"></iframe>
+        <div class="scene-overlay-badge">Live collision replay</div>
+        <div class="scene-veil" id="sceneVeil" aria-hidden="true"><div class="orbit-spin"><i></i></div><span id="veilText">Computing forecast…</span></div>
+      </div>
+
+      <article class="card empty" id="empty">
+        <p class="eyebrow-sm">Ready when you are</p>
+        <h2>Start with a famous collision</h2>
+        <p>Pick a preset on the left and press <b>Predict the outcome</b>. Theia is the Mars-sized protoplanet that may have struck the young Earth and formed the Moon. You will get a verdict, diagnostics, a briefing and a replay.</p>
+        <div class="empty-steps" aria-label="What happens when you predict">
+          <span><b>01</b>Analyst writes JSON</span><span><b>02</b>Validator checks</span><span><b>03</b>Referee recomputes</span><span><b>04</b>Briefing &amp; replay</span>
+        </div>
+        <button type="button" class="btn-ghost" id="runTheia">Run the Theia benchmark <span aria-hidden="true">→</span></button>
+      </article>
+
+      <article class="card verdict reveal" id="verdict" style="--d:.02s" hidden>
+        <div class="v-top">
+          <span class="badge"><i></i><span id="badgeText">—</span></span>
+          <span class="chip" id="confChip">Confidence</span>
+          <span class="v-spacer"></span>
+          <span class="chip" id="engineChip">Engine</span>
+          <span class="chip" id="criticChip">Referee</span>
+          <span class="chip" id="timeChip">—</span>
+        </div>
+        <h2 id="vHeadline">—</h2>
+        <p class="v-what" id="vWhat">—</p>
+        <div class="v-flip"><span class="k">↳ What would change it</span><span id="vFlip">—</span></div>
+      </article>
+
+      <div class="tiles" id="tiles" hidden>
+        <div class="tile t-q reveal" style="--d:.08s;--mc:#e2b24a"><div class="tile-top"><span class="tile-label">Energy ratio</span><span class="tile-sym">Q<sub>R</sub> / Q*<sub>D</sub></span></div><div class="tile-val" id="tqVal">—</div><div class="tile-sub" id="tqSub">—</div><div class="meter"><i class="fill" id="tqFill"></i><span class="notch" style="left:60%"></span><b class="mark" id="tqMark"></b></div></div>
+        <div class="tile t-v reveal" style="--d:.13s;--mc:#5ec8e5"><div class="tile-top"><span class="tile-label">Speed ratio</span><span class="tile-sym">v / v<sub>esc</sub></span></div><div class="tile-val" id="tvVal">—</div><div class="tile-sub" id="tvSub">—</div><div class="meter"><i class="fill" id="tvFill"></i><span class="notch" style="left:40%"></span><span class="notch" style="left:64%"></span><b class="mark" id="tvMark"></b></div></div>
+        <div class="tile t-m reveal" style="--d:.18s;--mc:#f5d78a"><div class="tile-top"><span class="tile-label">Largest remnant</span><span class="tile-sym">M<sub>lr</sub> / M</span></div><div class="tile-val" id="tmVal">—</div><div class="tile-sub" id="tmSub">—</div><div class="meter"><i class="fill" id="tmFill"></i><b class="mark" id="tmMark"></b></div></div>
+        <div class="tile t-l reveal" style="--d:.23s;--mc:#b8a1e3"><div class="tile-top"><span class="tile-label">Ang. momentum</span><span class="tile-sym">L / L<sub>crit</sub></span></div><div class="tile-val" id="tlVal">—</div><div class="tile-sub" id="tlSub">—</div><div class="meter"><i class="fill" id="tlFill"></i><span class="notch" style="left:83.3%"></span><b class="mark" id="tlMark"></b></div></div>
+      </div>
+
+      <article class="card briefing reveal" id="briefingCard" style="--d:.28s" hidden>
+        <div class="card-head"><p class="eyebrow-sm" id="briefEyebrow">The briefing</p><button type="button" class="copy-btn" id="copyBtn">Copy briefing</button></div>
+        <h3 class="brief-head" id="briefHead" hidden></h3>
+        <p class="brief-text" id="briefText">—</p>
+        <div class="brief-unc" id="briefUnc" hidden><span class="k">Uncertainty</span><span id="briefUncText"></span></div>
+      </article>
+
+      <article class="card details reveal" id="detailsCard" style="--d:.34s" hidden>
+        <p class="eyebrow-sm">Forensics</p>
+        <h3>The numbers behind the verdict</h3>
+        <dl class="spec" id="specGrid"></dl>
+        <div class="note" id="noteRoche"><span class="k">Roche-limit check</span><p id="rocheText"></p></div>
+        <div class="note" id="noteAnalogue"><span class="k">Closest analogue</span><p id="analogueText"></p></div>
+        <div class="note warn" id="warnBlock" hidden><span class="k">Caveats &amp; warnings</span><ul id="warnList"></ul></div>
+        <div class="note" id="logBlock" hidden><span class="k">Forecast log</span><ul class="log" id="logList"></ul></div>
+        <details class="more" id="moreBlock"><summary>Analyst's reasoning &amp; formulas</summary><div class="more-body"><p id="justText"></p><div class="formulas" id="formulasList"></div></div></details>
+      </article>
+      <p class="sr" id="liveStatus" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div><div class="foot-brand">IMPACT</div><p><b>Planetary Collision Observatory.</b> Educational prototype. Not a substitute for full N-body/SPH simulation.</p></div>
+  <div class="foot-r"><div class="foot-links"><a href="/index.html">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></div><div class="foot-note">Gemini API · Python stdlib · Canvas 2D</div></div>
+</footer>
+</div>
+<script src="/site.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
+function trimNum(s){ return s.indexOf(".") >= 0 ? s.replace(/0+$/, "").replace(/\.$/, "") : s; }
+const REGIME_COLOR = { BOUNCE:"#5ec8e5", MERGE:"#7bd88f", ACCRETION:"#e8c86a", HIT_AND_RUN:"#f2a65a", CRATERING:"#b8a1e3", DISRUPTION:"#f26b5e", SUPERCATASTROPHIC:"#ff3b6b" };
+const REGIME_LABEL = { BOUNCE:"Bounce", MERGE:"Merge", ACCRETION:"Accretion", HIT_AND_RUN:"Hit and run", CRATERING:"Cratering", DISRUPTION:"Disruption", SUPERCATASTROPHIC:"Supercatastrophic" };
+const PRESETS = {
+  theia: { note:"Mars-sized protoplanet Theia clips the young Earth on a 45° path — the classic Moon-forming giant impact.", v:{ m1_kg:"6.4e23", r1_km:"3400", m2_kg:"6.0e24", r2_km:"6371", v_kms:"9.7", angle_deg:"45", b:"0.4", spin1_h:"6", spin2_h:"5", comp1:"rock", comp2:"rock", strength1:"rubble", strength2:"rubble" } },
+  dart: { note:"NASA's DART spacecraft strikes the rubble-pile moonlet Dimorphos at 6.1 km/s. A local cratering event, not a disruption.", v:{ m1_kg:"610", r1_km:"0.000365", m2_kg:"4.8e9", r2_km:"0.08", v_kms:"6.1", angle_deg:"73", b:"0.05", spin1_h:"0", spin2_h:"11.9", comp1:"iron", comp2:"rock", strength1:"intact", strength2:"rubble" } },
+  chicxulub: { note:"The 10 km class impactor that ended the Cretaceous, arriving at about 20 km/s. A crater, not a catastrophe for the planet.", v:{ m1_kg:"1.5e15", r1_km:"5", m2_kg:"5.97e24", r2_km:"6371", v_kms:"20", angle_deg:"60", b:"0.3", spin1_h:"0", spin2_h:"24", comp1:"rock", comp2:"rock", strength1:"intact", strength2:"rubble" } },
+  sl9: { note:"Comet Shoemaker–Levy 9's fragments hit Jupiter at about 60 km/s. A gas giant has no solid surface — the result is flagged as out of domain.", v:{ m1_kg:"3.1e11", r1_km:"0.5", m2_kg:"1.898e27", r2_km:"69911", v_kms:"60", angle_deg:"45", b:"0.3", spin1_h:"0", spin2_h:"9.9", comp1:"ice", comp2:"rock", strength1:"rubble", strength2:"rubble" } }
+};
+const NUM_KEYS = ["m1_kg","r1_km","m2_kg","r2_km","v_kms","angle_deg","b","spin1_h","spin2_h"];
+const SEL_KEYS = ["comp1","comp2","strength1","strength2"];
+const LABELS = { m1_kg:"Impactor mass", r1_km:"Impactor radius", m2_kg:"Target mass", r2_km:"Target radius", v_kms:"Approach speed", angle_deg:"Impact angle", b:"Impact parameter b", spin1_h:"Impactor spin", spin2_h:"Target spin" };
+function sciHTML(x, digits){
+  if (x === null || x === undefined || !isFinite(+x)) return "—";
+  x = +x; digits = digits == null ? 2 : digits;
+  if (x === 0) return "0";
+  const ax = Math.abs(x);
+  if (ax >= 1e-2 && ax < 1e4){
+    if (ax >= 100) return x.toFixed(0);
+    if (ax >= 10) return trimNum(x.toFixed(1));
+    return trimNum(x.toPrecision(3));
+  }
+  const e = Math.floor(Math.log10(ax));
+  let m = x / Math.pow(10, e), ms = m.toFixed(digits);
+  if (Math.abs(parseFloat(ms)) >= 10){ m /= 10; ms = m.toFixed(digits); }
+  ms = trimNum(ms);
+  return ms + "×10<sup>" + (x < 0 ? "−" : "") + Math.abs(e) + "</sup>";
+}
+function fmtShort(x){ x = +x; if (!isFinite(x)) return "—"; const a = Math.abs(x); if (x === 0) return "0"; if (a >= 1e-2 && a < 1e4) return a >= 100 ? x.toFixed(0) : a >= 10 ? trimNum(x.toFixed(1)) : trimNum(x.toPrecision(3)); const e = Math.floor(Math.log10(a)); return trimNum((x / Math.pow(10, e)).toFixed(2)) + "×10^" + e; }
+function pct(x){ x = +x; if (!isFinite(x)) return "—"; const p = x * 100; if (p >= 99.995) return "100%"; if (p >= 99) return trimNum(p.toFixed(2)) + "%"; if (p >= 10) return trimNum(p.toFixed(1)) + "%"; if (p >= 1) return trimNum(p.toFixed(1)) + "%"; if (p === 0) return "0%"; return trimNum(p.toPrecision(2)) + "%"; }
+function ratioText(r){ r = +r; if (!isFinite(r)) return "—"; if (r < 10) return r.toFixed(2); if (r < 100) return r.toFixed(1); return Math.round(r).toLocaleString("en-US"); }
+function applyPreset(key){ const P = PRESETS[key] || PRESETS.theia; $("preset").value = PRESETS[key] ? key : "theia"; NUM_KEYS.forEach(k => { const el = $("f_" + k); el.value = P.v[k]; el.classList.remove("bad"); }); SEL_KEYS.forEach(k => { $("f_" + k).value = P.v[k]; }); $("presetNote").textContent = P.note; hideError(); }
+function showError(msg){ const el = $("formError"); el.textContent = msg; el.hidden = false; }
+function hideError(){ $("formError").hidden = true; }
+function readForm(){
+  const payload = {}, errs = [];
+  document.querySelectorAll("#impactForm input[type=text]").forEach(inp => inp.classList.remove("bad"));
+  NUM_KEYS.forEach(k => { const el = $("f_" + k), raw = el.value.trim(), v = raw === "" ? NaN : Number(raw); if (!isFinite(v)){ errs.push(LABELS[k] + " needs a number (scientific notation like 6.4e23 is fine)."); el.classList.add("bad"); } else payload[k] = v; });
+  SEL_KEYS.forEach(k => { payload[k] = $("f_" + k).value; });
+  if (!errs.length){ if (payload.m1_kg <= 0 || payload.m2_kg <= 0 || payload.r1_km <= 0 || payload.r2_km <= 0){ errs.push("Masses and radii must be greater than zero."); } else if (payload.r1_km > 12 * payload.r2_km){ errs.push("The impactor radius is more than 12× the target radius — swap the bodies so the target is the larger one."); $("f_r1_km").classList.add("bad"); $("f_r2_km").classList.add("bad"); } }
+  return { payload: payload, errs: errs };
+}
+let engineInfo = null, loading = false, sceneReady = false, pendingForecast = null, msgTimer = null;
+const MSG = { gemini: ["Consulting the analyst…", "Asking for strict JSON…", "Validator checking ratios…", "Referee recomputing the numbers…", "Interpreter writing the briefing…"], offline: ["Evaluating escape speed and impact energy…", "Classifying against the disruption threshold…", "Checking regime boundaries…", "Writing the briefing…"] };
+function setEngineUI(st){ engineInfo = st || {engine:"offline", detail:"Status unknown"}; const note = $("engineNote"); if (engineInfo.engine === "gemini"){ note.innerHTML = "<i></i><span><b>Gemini live.</b> The analyst writes each forecast and a referee model re-checks the numbers before you see them.</span>"; note.title = "Gemini API · " + (engineInfo.detail||""); } else { note.innerHTML = "<i></i><span><b>Offline analytic engine.</b> Gemini is not active right now, so forecasts are computed locally with the same decision tree — no model call.</span>"; note.title = engineInfo.detail || ""; } }
+async function loadStatus(){ try { const r = await fetch("/api/status"); const s = await r.json(); setEngineUI(s); if (window.__engineStatus){} } catch(e){ setEngineUI({engine:"offline", detail:String(e)}); } }
+function sendForecast(fc){ const f = $("scene"); if (!f.contentWindow) return; if (!sceneReady){ pendingForecast = fc; return; } f.contentWindow.postMessage({ type:"forecast", forecast: fc }, "*"); }
+$("scene").addEventListener("load", () => { sceneReady = true; if (pendingForecast){ const p = pendingForecast; pendingForecast = null; $("scene").contentWindow.postMessage({ type:"forecast", forecast: p }, "*"); } });
+function setLoading(on){ loading = on; const res = $("results"), btn = $("predictBtn"); res.classList.toggle("is-loading", on); res.setAttribute("aria-busy", on ? "true" : "false"); btn.disabled = on; btn.classList.toggle("loading", on); $("predictLabel").textContent = on ? "Forecasting…" : "Predict the outcome"; $("engineNote").hidden = on; $("progressNote").hidden = !on; clearInterval(msgTimer); if (on){ const msgs = MSG[(engineInfo && engineInfo.engine === "gemini") ? "gemini" : "offline"]; let i = 0; const set = t => { $("progressText").textContent = t; $("veilText").textContent = t; }; set(msgs[0]); msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); set(msgs[i]); }, 1500); } }
+async function predict(presetKey){
+  if (loading) return; if (presetKey) applyPreset(presetKey); hideError(); const parsed = readForm(); if (parsed.errs.length){ showError(parsed.errs[0]); return; } setLoading(true);
+  try {
+    const res = await fetch("/predict", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(parsed.payload) });
+    let data = null; try { data = await res.json(); } catch(e){ data = null; }
+    if (!data) throw new Error("The server replied with status " + res.status + " but not with JSON.");
+    if (!res.ok || !data.ok){ const msg = Array.isArray(data.error) ? data.error.join(" ") : (data.error || ("Request failed (" + res.status + ")")); throw new Error(msg); }
+    setLoading(false); renderResult(data, parsed.payload); if (window.innerWidth < 900) $("results").scrollIntoView({ behavior:"smooth", block:"start" });
+  } catch(err){ setLoading(false); showError(err && err.message ? err.message : "Something went wrong while forecasting."); }
+}
+function setText(id, t){ $(id).textContent = t == null ? "" : String(t); }
+function setMeter(fillId, markId, fracPos){ const p = (clamp(fracPos, 0, 1) * 100).toFixed(1) + "%"; $(fillId).style.width = p; $(markId).style.left = p; }
+let lastBriefing = "";
+function renderResult(data, sent){
+  const f = data.forecast || {}, d = f.diagnostics || {}, sc = f.scene || {}, n = f.narrative || {}, inp = data.inputs || sent || {};
+  const regime = REGIME_COLOR[f.regime] ? f.regime : "ACCRETION";
+  const results = $("results"); results.style.setProperty("--rc", REGIME_COLOR[regime]);
+  setText("badgeText", REGIME_LABEL[regime]);
+  const conf = ["high","medium","low"].indexOf(f.confidence) >= 0 ? f.confidence : "medium";
+  const cc = $("confChip"); cc.className = "chip conf-" + conf; cc.textContent = "Confidence · " + conf;
+  const ec = $("engineChip"); if (data.engine === "gemini"){ ec.className = "chip gemini"; ec.textContent = "Gemini live"; ec.title = data.engine_note || "Gemini API"; } else { ec.className = "chip offline"; ec.textContent = "Offline analytic"; ec.title = data.engine_note || "Local analytic engine"; }
+  const critic = data.critic || {}; const issues = Array.isArray(critic.issues) ? critic.issues : []; const critChip = $("criticChip");
+  if (critic.verdict === "pass"){ critChip.className = "chip ok"; critChip.textContent = "Referee: pass"; critChip.title = data.engine === "gemini" ? "An independent model recomputed the diagnostics and found no discrepancy above tolerance." : "The analytic engine checked its diagnostics for completeness and consistency."; }
+  else { critChip.className = "chip bad"; critChip.textContent = "Referee: " + issues.length + " issue" + (issues.length===1?"":"s"); critChip.title = issues.map(i => (i.field||"?")+": "+(i.problem||"") + (i.fix?" → "+i.fix:"")).join("\n") || "The referee did not pass this forecast."; }
+  const ms = Math.max(0, Math.round(+data.elapsed_ms || 0)); setText("timeChip", (ms < 1000 ? ms + " ms" : (ms/1000).toFixed(ms<10000?2:1) + " s") + (data.cached ? " · cached" : ""));
+  setText("vHeadline", n.headline || (REGIME_LABEL[regime] + " outcome")); setText("vWhat", n.what_happens || ""); setText("vFlip", n.what_would_change_it || "—");
+  const vr = +d.speed_ratio || 0, q = +d.q_ratio || 0, am = +d.ang_mom_ratio || 0, rr = +d.largest_remnant_frac || 0;
+  $("tqVal").innerHTML = sciHTML(q); let qSub; if (regime === "CRATERING") qSub = "Mass ratio sets this outcome, not energy."; else if (q >= 15) qSub = "Far above the ×15 supercatastrophic line."; else if (q >= 1) qSub = "Above ×1 — the bodies are disrupted."; else qSub = "Below ×1 — more than half the mass survives."; setText("tqSub", qSub); setMeter("tqFill","tqMark",(Math.log10(Math.max(q,1e-12))+3)/5);
+  $("tvVal").innerHTML = ratioText(vr) + "<small>×</small>"; setText("tvSub", "Escape speed " + fmtShort(d.v_esc_kms) + " km/s."); setMeter("tvFill","tvMark", vr/2.5);
+  setText("tmVal", pct(rr)); setText("tmSub", "Debris carries " + pct(d.debris_frac) + " of the mass."); setMeter("tmFill","tmMark", rr);
+  $("tlVal").innerHTML = Math.abs(am) >= 10 ? sciHTML(am) : (+am).toFixed(2); setText("tlSub","Angular momentum against the critical spin L_crit."); setMeter("tlFill","tlMark", am/1.2);
+  const b = data.briefing || {}; const briefText = (b.briefing || n.what_happens || "").trim(); const briefUnc = (b.uncertainty || "").trim();
+  setText("briefEyebrow", data.engine === "gemini" ? "The briefing · written by the interpreter" : "The briefing · from the analytic engine");
+  const bh = (b.headline || "").trim(), nh = (n.headline || "").trim(); const showBh = !!bh && bh !== nh; $("briefHead").hidden = !showBh; setText("briefHead", showBh ? bh : ""); setText("briefText", briefText); $("briefUnc").hidden = !briefUnc; setText("briefUncText", briefUnc); lastBriefing = (nh || REGIME_LABEL[regime]) + "\n\n" + briefText + (briefUnc ? "\n\nUncertainty: " + briefUnc : "");
+  const spec = $("specGrid"); spec.textContent = ""; const rows = [["Approach speed", fmtShort(inp.v_kms) + " km/s"],["Mutual escape speed", fmtShort(d.v_esc_kms) + " km/s"],["Speed ratio v / v_esc", ratioText(vr)],["Specific impact energy Q_R", sciHTML(d.q_r_j_per_kg) + " J/kg"],["Disruption threshold Q*_D", sciHTML(d.q_star_d_j_per_kg) + " J/kg"],["Energy ratio Q_R / Q*_D", sciHTML(q)],["Angular momentum L / L_crit", sciHTML(am)],["Largest remnant / debris", pct(rr) + " / " + pct(d.debris_frac)],["Fragments in the replay", sc.fragment_count != null ? String(sc.fragment_count) : "—"]]; if (d.beta != null && isFinite(+d.beta)) rows.push(["Momentum boost β (cratering)", "≈ " + (+d.beta).toFixed(1)]); rows.push(["Ejecta speed", fmtShort(sc.ejecta_speed_kms) + " km/s"]); rows.push(["Angle / impact parameter b", fmtShort(inp.angle_deg) + "° / " + fmtShort(inp.b)]); rows.push(["Confidence", conf.charAt(0).toUpperCase()+conf.slice(1) + " · referee " + (critic.verdict === "pass" ? "pass" : issues.length + " issue"+(issues.length===1?"":"s"))]);
+  for (const r of rows){ const cell=document.createElement("div"); const dt=document.createElement("dt"); dt.textContent=r[0]; const dd=document.createElement("dd"); dd.innerHTML=r[1]; cell.appendChild(dt); cell.appendChild(dd); spec.appendChild(cell); }
+  setText("rocheText", d.roche_check || "No Roche-limit note was returned for this forecast."); setText("analogueText", n.closest_analogue || "No close analogue in the forecast.");
+  const warns = Array.isArray(f.warnings) ? f.warnings.filter(w => typeof w === "string" && w.trim()) : []; $("warnBlock").hidden = !warns.length; const wl = $("warnList"); wl.textContent = ""; warns.forEach(w => { const li=document.createElement("li"); li.textContent=w; wl.appendChild(li); });
+  const revs = Array.isArray(f.revisions) ? f.revisions.filter(x => typeof x === "string" && x.trim()) : []; $("logBlock").hidden = !revs.length; const ll = $("logList"); ll.textContent = ""; revs.forEach(x => { const li=document.createElement("li"); li.textContent=x; if (/pass/i.test(x)) li.className="ok"; ll.appendChild(li); });
+  const formulas = d.formulas && typeof d.formulas === "object" ? Object.keys(d.formulas) : []; const just = (f.justification || "").trim(); $("moreBlock").hidden = !just && !formulas.length; setText("justText", just); const fl=$("formulasList"); fl.textContent=""; formulas.forEach(k=>{ const row=document.createElement("div"); row.className="frow"; const kb=document.createElement("b"); kb.textContent=k; const vs=document.createElement("span"); vs.textContent=String(d.formulas[k]); row.appendChild(kb); row.appendChild(vs); fl.appendChild(row); });
+  $("empty").hidden = true; ["verdict","tiles","briefingCard","detailsCard"].forEach(id=>$(id).hidden=false); results.classList.remove("ready"); void results.offsetWidth; results.classList.add("ready");
+  const fc = {}; for (const k in f) fc[k]=f[k]; fc._m1=inp.m1_kg; fc._m2=inp.m2_kg; fc._angle=inp.angle_deg; fc._b=inp.b; fc._comp1=inp.comp1; fc._comp2=inp.comp2; sendForecast(fc);
+  $("liveStatus").textContent = "Forecast ready: " + REGIME_LABEL[regime] + ". " + (n.headline || "");
+}
+$("copyBtn").addEventListener("click", async () => { const btn=$("copyBtn"); let ok=false; try{ if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(lastBriefing); ok=true; } } catch(e){} if(!ok){ try{ const ta=document.createElement("textarea"); ta.value=lastBriefing; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); document.body.removeChild(ta);} catch(e){} } btn.textContent = ok ? "Copied ✓" : "Press Ctrl+C"; clearTimeout(btn._t); btn._t=setTimeout(()=>{btn.textContent="Copy briefing";},1600); });
+$("impactForm").addEventListener("submit", e => { e.preventDefault(); predict(); });
+$("preset").addEventListener("change", e => applyPreset(e.target.value));
+$("resetBtn").addEventListener("click", () => applyPreset($("preset").value));
+$("runTheia").addEventListener("click", () => predict("theia"));
+applyPreset("theia");
+(async function boot(){
+  const qs = new URLSearchParams(location.search);
+  const pk = qs.get("preset"); if (pk && PRESETS[pk]) applyPreset(pk);
+  await loadStatus();
+  setEngineUI(window.__engineStatus || {engine:"offline", detail:""});
+  if (qs.get("run") === "1" || qs.get("run") === "true") predict();
+})();
+})();
+</script>
+</body>
+</html>

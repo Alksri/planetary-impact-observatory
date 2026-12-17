@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regime Atlas — IMPACT</title>
+<meta name="description" content="The seven planetary collision regimes — from bounce to supercatastrophic disruption.">
+<meta name="theme-color" content="#040912">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23040912'/%3E%3Cellipse cx='20' cy='21' rx='16' ry='5.5' transform='rotate(-22 20 21)' fill='none' stroke='%23e2b24a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23e2b24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.atlas-hero{padding:42px 0 10px}
+.atlas-hero .lead{max-width:760px}
+.atlas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.regime-card{position:relative;padding:28px 26px 26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.78),rgba(8,16,30,.78));overflow:hidden;transition:transform .25s var(--ease), border-color .25s, box-shadow .25s;scroll-margin-top:90px}
+.regime-card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--c) 35%, rgba(160,190,230,.2));box-shadow:0 28px 60px -30px rgba(0,0,0,.85)}
+.regime-card::before{content:"";position:absolute;top:-80px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle, color-mix(in srgb,var(--c) 28%, transparent), transparent 68%);pointer-events:none}
+.regime-card::after{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.8}
+.rc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.rc-dot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c);flex:none}
+.rc-name{font:700 13px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--c)}
+.rc-num{margin-left:auto;font:600 11px/1 var(--mono);color:var(--dim);letter-spacing:.1em}
+.regime-card h3{margin:0 0 10px;font-size:28px;letter-spacing:-.02em}
+.regime-card .desc{margin:0;color:var(--ink2);line-height:1.75;font-size:14.5px;max-width:58ch}
+.rule-box{margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid rgba(160,190,230,.1)}
+.rule-box .label{display:block;font:700 9.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.rule-box .rule{font:500 14px/1.6 var(--mono);color:#e9eef7}
+.mini{margin-top:16px;display:flex;gap:16px;flex-wrap:wrap}
+.mini span{font-size:12px;color:var(--muted)}
+.mini b{color:var(--ink2);font-weight:600}
+.scale-band{margin-top:34px;padding:26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(12,22,40,.7),rgba(8,16,30,.7))}
+.scale-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:16px}
+.scale-seg{padding:14px 8px;border-radius:12px;text-align:center;font:700 9px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#0a1018;min-height:56px;display:flex;align-items:center;justify-content:center}
+.scale-labels{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font:600 10px/1.4 var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+@media (max-width:980px){.atlas-grid{grid-template-columns:1fr}.scale-bar{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:600px){.scale-bar{grid-template-columns:repeat(2,1fr)}.regime-card h3{font-size:24px}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="bg-neb" aria-hidden="true"></div>
+<div class="page">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/index.html" aria-label="IMPACT home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><radialGradient id="plg" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff4d2"/><stop offset=".42" stop-color="#e2b24a"/><stop offset="1" stop-color="#7c4d14"/></radialGradient></defs><ellipse cx="20" cy="20.5" rx="17.5" ry="5.6" transform="rotate(-22 20 20.5)" stroke="#e2b24a" stroke-opacity=".45" stroke-width="1.5"/><circle cx="20" cy="20" r="9.6" fill="url(#plg)"/><path d="M2.9 25.9c5.2 3 12.6 2.8 19.4.3" stroke="#f0c766" stroke-width="1.9" stroke-linecap="round"/><circle cx="33.6" cy="9.2" r="1.5" fill="#9fd0ec"/></svg>
+      <span class="brand-name">IMPACT</span><span class="brand-sub">Planetary Collision Observatory</span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a class="nav-link" data-page="index.html" href="/index.html">Home</a>
+        <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+        <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+        <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+      </nav>
+      <span class="engine-pill" id="enginePill" title="Checking engine…"><i></i><span id="enginePillText">Checking…</span><b id="enginePillModel"></b></span>
+      <a class="nav-cta" href="/simulate.html"><span class="lbl">Launch Simulator</span> <span class="arr">→</span></a>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="atlas-hero">
+    <p class="eyebrow">Regime atlas</p>
+    <h1>The seven ways <br><span class="gold-text">worlds collide.</span></h1>
+    <p class="lead">A collision outcome is not random. It is shaped by speed, angle, mass, composition, and binding energy. IMPACT classifies each encounter into one of seven physical regimes.</p>
+  </section>
+
+  <div class="scale-band reveal-up">
+    <p class="eyebrow-sm">Outcome spectrum</p>
+    <div class="scale-bar" aria-label="Regime spectrum">
+      <div class="scale-seg" style="background:#5ec8e5">Bounce</div>
+      <div class="scale-seg" style="background:#7bd88f">Merge</div>
+      <div class="scale-seg" style="background:#e8c86a">Accretion</div>
+      <div class="scale-seg" style="background:#f2a65a">Hit &amp; Run</div>
+      <div class="scale-seg" style="background:#b8a1e3">Cratering</div>
+      <div class="scale-seg" style="background:#f26b5e">Disruption</div>
+      <div class="scale-seg" style="background:#ff3b6b;color:#fff">Super-Cat.</div>
+    </div>
+    <div class="scale-labels"><span>Gentler / grazing</span><span>More catastrophic →</span></div>
+  </div>
+
+  <section class="atlas-grid">
+    <article class="regime-card reveal-up" id="bounce" style="--c:#5ec8e5">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Bounce</span><span class="rc-num">01 / 07</span></div>
+      <h3>A glancing rebound</h3>
+      <p class="desc">The bodies collide but do not have enough energy or the right geometry to merge. They deform briefly, exchange a little momentum, and separate.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">Low v/v<sub>esc</sub>, grazing contact, limited mass transfer</div></div>
+      <div class="mini"><span><b>Survivors:</b> two bodies</span><span><b>Debris:</b> low</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="merge" style="--c:#7bd88f">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Merge</span><span class="rc-num">02 / 07</span></div>
+      <h3>Two worlds become one</h3>
+      <p class="desc">The impactor is captured and the two bodies combine into a single larger body. Some melt and ejecta may occur, but the main masses join.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">v/v<sub>esc</sub> near ~1, efficient capture, moderate angle</div></div>
+      <div class="mini"><span><b>Survivors:</b> one main body</span><span><b>Debris:</b> modest</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="accretion" style="--c:#e8c86a">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Accretion</span><span class="rc-num">03 / 07</span></div>
+      <h3>Growth with a debris story</h3>
+      <p class="desc">The target keeps most of the mass, but the collision throws off material. This is the family that includes Moon-forming style giant impacts.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">Q<sub>R</sub> / Q*<sub>D</sub> below disruption, large remnant remains</div></div>
+      <div class="mini"><span><b>Survivors:</b> one dominant remnant</span><span><b>Debris:</b> meaningful</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="hitandrun" style="--c:#f2a65a">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Hit &amp; Run</span><span class="rc-num">04 / 07</span></div>
+      <h3>A violent sideswipe</h3>
+      <p class="desc">The impactor strikes at speed and angle, strips or damages material, but escapes instead of fully merging. Both bodies survive as altered remnants.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">High angle / impact parameter, enough speed to escape</div></div>
+      <div class="mini"><span><b>Survivors:</b> two altered bodies</span><span><b>Debris:</b> moderate</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="cratering" style="--c:#b8a1e3">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Cratering</span><span class="rc-num">05 / 07</span></div>
+      <h3>Small hitter, big target</h3>
+      <p class="desc">The impactor is too small to globally reshape the target. It excavates a crater, launches ejecta, and leaves the target mostly intact.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">Very small impactor/target mass ratio, local damage dominates</div></div>
+      <div class="mini"><span><b>Survivors:</b> target intact</span><span><b>Debris:</b> local ejecta</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="disruption" style="--c:#f26b5e">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Disruption</span><span class="rc-num">06 / 07</span></div>
+      <h3>The body breaks apart</h3>
+      <p class="desc">Impact energy passes the disruption threshold. The target loses a large fraction of its mass and the largest remnant is much smaller than the original body.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">Q<sub>R</sub> / Q*<sub>D</sub> ≥ 1, largest remnant fraction drops sharply</div></div>
+      <div class="mini"><span><b>Survivors:</b> reduced remnant</span><span><b>Debris:</b> high</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" id="supercat" style="--c:#ff3b6b">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Supercatastrophic</span><span class="rc-num">07 / 07</span></div>
+      <h3>Shattered into fragments</h3>
+      <p class="desc">The collision is so energetic that no large remnant survives. The original structure is effectively erased into many fragments and debris.</p>
+      <div class="rule-box"><span class="label">Typical signature</span><div class="rule">Very high Q<sub>R</sub> / Q*<sub>D</sub>, largest remnant ≪ original mass</div></div>
+      <div class="mini"><span><b>Survivors:</b> fragments only</span><span><b>Debris:</b> extreme</span></div>
+    </article>
+
+    <article class="regime-card reveal-up" style="--c:#e2b24a">
+      <div class="rc-top"><span class="rc-dot"></span><span class="rc-name">Try it yourself</span><span class="rc-num">LAB</span></div>
+      <h3>Move the boundary</h3>
+      <p class="desc">The most interesting results happen near regime boundaries. Increase speed, lower angle, or change strength and watch a merge become a hit-and-run — or a disruption.</p>
+      <div class="rule-box"><span class="label">Good experiment</span><div class="rule">Start at Theia preset → raise speed → lower angle → compare</div></div>
+      <div style="margin-top:18px"><a class="btn btn-primary" href="/simulate.html">Open Simulator <span class="arr">→</span></a></div>
+    </article>
+  </section>
+</main>
+
+<footer class="foot">
+  <div><div class="foot-brand">IMPACT</div><p><b>Planetary Collision Observatory.</b> Educational prototype. Not a substitute for full N-body/SPH simulation.</p></div>
+  <div class="foot-r"><div class="foot-links"><a href="/index.html">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></div><div class="foot-note">Gemini API · Python stdlib · Canvas 2D</div></div>
+</footer>
+</div>
+<script src="/site.js"></script>
+</body>
+</html>

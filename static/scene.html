@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impact scene</title>
+<style>
+  :root{
+    --ink:#e8eef7; --muted:#8ea3bd; --line:rgba(160,190,230,.16);
+    --bg:#040912; --gold:#e2b24a;
+    --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
+    --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;color:var(--ink);font-family:var(--sans)}
+  canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:16px;top:14px;pointer-events:none;min-width:230px;
+       padding:11px 14px 10px;border-radius:12px;border:1px solid var(--line);
+       background:linear-gradient(180deg,rgba(8,16,30,.72),rgba(6,12,24,.5));
+       backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .hud .regime{font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--rc,#e2b24a);
+       display:flex;align-items:center;gap:8px}
+  .hud .regime i{width:7px;height:7px;border-radius:50%;background:var(--rc,#e2b24a);box-shadow:0 0 10px var(--rc,#e2b24a)}
+  .hud .headline{font-size:12.5px;color:#c9d7e8;margin:7px 0 9px;max-width:250px;line-height:1.3}
+  .hud .grid{display:grid;grid-template-columns:1fr 1fr;gap:7px 18px}
+  .hud .grid span{display:block;font:600 9px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .hud .grid b{display:block;font:600 13px/1.2 var(--mono);color:var(--ink);margin-top:3px}
+  .phase{position:absolute;right:16px;top:14px;font:600 10px/1 var(--mono);letter-spacing:.14em;
+       text-transform:uppercase;color:var(--muted);padding:8px 12px;border-radius:999px;
+       border:1px solid var(--line);background:rgba(8,16,30,.6);pointer-events:none}
+  .ctrl{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;align-items:center}
+  .ctrl button{font:600 10.5px/1 var(--mono);letter-spacing:.06em;color:#c9d7e8;background:rgba(10,20,36,.72);
+       border:1px solid var(--line);padding:8px 11px;border-radius:9px;cursor:pointer;transition:.18s}
+  .ctrl button:hover{color:#fff;border-color:rgba(226,178,74,.6);background:rgba(22,36,58,.9)}
+  .ctrl button.on{color:#0b1220;background:var(--gold);border-color:var(--gold)}
+  .ctrl .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
+  .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+       background:radial-gradient(60% 60% at 50% 45%,rgba(20,40,70,.45),transparent 70%);transition:opacity .4s}
+  .idle.hide{opacity:0;pointer-events:none}
+  .idle .orb{position:relative;width:120px;height:120px}
+  .idle .orb .sun{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;
+       background:radial-gradient(circle at 35% 35%,#fff3c4,#e2b24a 45%,#b4601e);box-shadow:0 0 30px rgba(226,178,74,.7)}
+  .idle .orb .ring{position:absolute;inset:8px;border-radius:50%;border:1px dashed rgba(160,190,230,.3);animation:spin 9s linear infinite}
+  .idle .orb .ring::after{content:"";position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;
+       background:radial-gradient(circle at 35% 35%,#dff0ff,#6ea8e0 60%,#274b78);box-shadow:0 0 12px rgba(120,180,255,.7)}
+  .idle .orb .ring.r2{inset:-14px;animation-duration:16s;animation-direction:reverse;border-color:rgba(160,190,230,.14)}
+  .idle .orb .ring.r2::after{width:7px;height:7px;top:-4px;background:radial-gradient(circle at 35% 35%,#ffe7c2,#d98c4a)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .idle p{margin:0;font:600 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font:600 9.5px/1 var(--mono);
+       letter-spacing:.14em;text-transform:uppercase;color:rgba(160,185,215,.55);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+  .hint.show{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .idle .orb .ring{animation-duration:40s} }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="hud" style="display:none">
+  <div class="regime"><i></i><span id="hRegime">—</span></div>
+  <div class="headline" id="hHead"></div>
+  <div class="grid">
+    <div><span>Q<sub>R</sub> / Q*<sub>D</sub></span><b id="hQ">—</b></div>
+    <div><span>v / v<sub>esc</sub></span><b id="hV">—</b></div>
+    <div><span>largest remnant</span><b id="hRem">—</b></div>
+    <div><span>sim time</span><b id="hT">0.0 s</b></div>
+  </div>
+</div>
+<div class="phase" id="phase" style="display:none">approach</div>
+
+<div class="ctrl" id="ctrl" style="display:none">
+  <button id="bRestart" title="Restart (R)">↻ Restart</button>
+  <button id="bPause" title="Pause (Space)">Pause</button>
+  <span class="sep"></span>
+  <button data-sp="0.5">½×</button>
+  <button data-sp="1" class="on">1×</button>
+  <button data-sp="2">2×</button>
+</div>
+<div class="hint" id="hint">click or press R to replay</div>
+
+<div class="idle" id="idle">
+  <div class="orb"><div class="ring"></div><div class="ring r2"></div><div class="sun"></div></div>
+  <p>waiting for a forecast</p>
+</div>
+
+<script>
+window.addEventListener("error", function(e){ try { document.documentElement.setAttribute("data-err", (e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno); } catch (_) {} });
+(function(){
+"use strict";
+
+/* ------------------------------------------------------------------ utils */
+const $ = id => document.getElementById(id);
+const clamp = (x,a,b) => x<a?a:(x>b?b:x);
+const lerp = (a,b,t) => a+(b-a)*t;
+const smooth = t => { t = clamp(t,0,1); return t*t*(3-2*t); };
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};}
+function gauss(rnd){let u=0,v=0;while(u===0)u=rnd();while(v===0)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v);}
+function hexRGB(h){const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255];}
+function rgba(c,a){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+a+")";}
+function mix(c1,c2,t){return [c1[0]+(c2[0]-c1[0])*t, c1[1]+(c2[1]-c1[1])*t, c1[2]+(c2[2]-c1[2])*t];}
+function hexA(h,a){return rgba(hexRGB(h),a);}
+
+const REGIME_COLOR = {
+  BOUNCE:"#5ec8e5", MERGE:"#7bd88f", ACCRETION:"#e8c86a", HIT_AND_RUN:"#f2a65a",
+  CRATERING:"#b8a1e3", DISRUPTION:"#f26b5e", SUPERCATASTROPHIC:"#ff3b6b"
+};
+
+const PAL = {
+  rock: {hi:"#ffd9a8", mid:"#c98a5e", lo:"#5e372a", edge:"#241318", rim:"#ffb877", glow:"#ff9d5c", hot:"#ffb36b", cool:"#e9a26b"},
+  ice:  {hi:"#f2fbff", mid:"#9fd0ec", lo:"#3f6f93", edge:"#122437", rim:"#bfe8ff", glow:"#7fd0ff", hot:"#d8f3ff", cool:"#a8d8f2"},
+  iron: {hi:"#f4f7fb", mid:"#9aa5b4", lo:"#4a5462", edge:"#151a22", rim:"#dbe4ef", glow:"#a9c0e0", hot:"#ffe0a8", cool:"#c3ccd8"}
+};
+for (const k in PAL){ const p = PAL[k]; p.hotRGB = hexRGB(p.hot); p.coolRGB = hexRGB(p.cool); }
+
+/* ------------------------------------------------------------------ canvas */
+const canvas = $("c"), ctx = canvas.getContext("2d");
+let W = 800, H = 450, DPR = 1;
+let starLayer = document.createElement("canvas");
+let twinkles = [];
+
+function buildBackdrop(){
+  starLayer.width = Math.max(2, Math.round(W*1.5));
+  starLayer.height = Math.max(2, Math.round(H*1.5));
+  const s = starLayer.getContext("2d");
+  const sw = starLayer.width, sh = starLayer.height;
+  s.clearRect(0,0,sw,sh);
+  // soft nebulae
+  let g = s.createRadialGradient(sw*0.16, sh*0.22, 0, sw*0.16, sh*0.22, sw*0.48);
+  g.addColorStop(0,"rgba(52,86,150,0.20)"); g.addColorStop(1,"rgba(52,86,150,0)");
+  s.fillStyle = g; s.fillRect(0,0,sw,sh);
+  g = s.createRadialGradient(sw*0.86, sh*0.82, 0, sw*0.86, sh*0.82, sw*0.42);
+  g.addColorStop(0,"rgba(150,84,54,0.14)"); g.addColorStop(1,"rgba(150,84,54,0)");
+  s.fillStyle = g; s.fillRect(0,0,sw,sh);
+  g = s.createRadialGradient(sw*0.62, sh*0.1, 0, sw*0.62, sh*0.1, sw*0.3);
+  g.addColorStop(0,"rgba(84,60,140,0.12)"); g.addColorStop(1,"rgba(84,60,140,0)");
+  s.fillStyle = g; s.fillRect(0,0,sw,sh);
+  // stars
+  const rnd = mulberry32(20261217);
+  for (let i=0;i<330;i++){
+    const x = rnd()*sw, y = rnd()*sh, r = (rnd()<0.86 ? rnd()*0.8+0.25 : rnd()*1.5+0.7);
+    const tint = rnd();
+    const col = tint<0.72 ? "255,255,255" : (tint<0.88 ? "190,215,255" : "255,226,190");
+    s.fillStyle = "rgba("+col+","+(0.18+rnd()*0.62).toFixed(3)+")";
+    s.beginPath(); s.arc(x,y,r,0,6.2832); s.fill();
+  }
+  twinkles = [];
+  for (let i=0;i<22;i++){
+    twinkles.push({x:rnd()*W, y:rnd()*H, r:0.7+rnd()*1.1, ph:rnd()*6.28, sp:0.6+rnd()*1.6, c: rnd()<0.5?"255,255,255":"200,222,255"});
+  }
+}
+
+function resize(){
+  const rect = canvas.getBoundingClientRect();
+  W = Math.max(200, rect.width); H = Math.max(160, rect.height);
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+  buildBackdrop();
+  if (S) layout();
+}
+window.addEventListener("resize", resize);
+
+/* ------------------------------------------------------------------ state */
+const T_APP = 0.8, T_FLASH = 0.15, T_DEBRIS = 2.4, T_END = 6.0, SUB = 1/240, GM_VIS = 12.0;
+let F = null, S = null, paused = false, speed = 1, lastNow = 0, acc = 0, frameNo = 0;
+
+function seedFrom(f){
+  const s = JSON.stringify([f.regime, f.scene && f.scene.r1_km, f.scene && f.scene.r2_km, f.diagnostics && f.diagnostics.speed_ratio]);
+  let h = 2166136261;
+  for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h>>>0) || 7;
+}
+
+function setForecast(f){
+  if (!f || !f.diagnostics || !f.scene) return;
+  F = f;
+  $("idle").classList.add("hide");
+  $("hud").style.display = ""; $("phase").style.display = ""; $("ctrl").style.display = "";
+  const c = REGIME_COLOR[f.regime] || "#e2b24a";
+  $("hud").style.setProperty("--rc", c);
+  $("hRegime").textContent = (f.regime || "").replace("_"," ");
+  $("hHead").textContent = (f.narrative && f.narrative.headline) || "";
+  $("hQ").textContent = fmtSigned(f.diagnostics.q_ratio);
+  $("hV").textContent = (+f.diagnostics.speed_ratio).toFixed(2) + "×";
+  $("hRem").textContent = Math.round(f.diagnostics.largest_remnant_frac*100) + "%";
+  resize();
+  start();
+}
+window.setForecast = setForecast;
+window.addEventListener("message", e => {
+  if (e.data && e.data.type === "forecast") setForecast(e.data.forecast);
+  if (e.data && e.data.type === "pause") { paused = !!e.data.value; syncPause(); }
+});
+
+function fmtSigned(x){
+  x = +x;
+  if (!isFinite(x)) return "—";
+  if (x === 0) return "0";
+  const a = Math.abs(x);
+  if (a >= 1e4 || a < 1e-2){
+    const e = Math.floor(Math.log10(a)); const m = x / Math.pow(10,e);
+    return m.toFixed(1) + "e" + e;
+  }
+  return (a >= 100 ? x.toFixed(0) : a >= 10 ? x.toFixed(1) : x.toFixed(2));
+}
+
+/* ------------------------------------------------------------------ layout / scale */
+function layout(){
+  if (!S) return;
+  S.scale = (0.165 * Math.min(W, H*1.72)) / S.r2;     // px per km at zoom 1
+}
+
+/* ------------------------------------------------------------------ simulation */
+function start(){
+  if (!F) return;
+  const f = F, d = f.diagnostics, sc = f.scene;
+  const rnd = mulberry32(seedFrom(f));
+  const r1 = Math.max(1e-6, +sc.r1_km), r2 = Math.max(1e-6, +sc.r2_km);
+  const m1 = Math.pow(r1,3) * ({rock:1, ice:0.55, iron:2.2})[F && F._c1 || "rock"] || Math.pow(r1,3);
+  // masses: prefer the true input masses when the parent has sent them
+  S = {
+    f, regime: f.regime, r1, r2, R: r1 + r2, rnd,
+    m1: (f._m1 != null ? f._m1 : void 0), m2: (f._m2 != null ? f._m2 : void 0),
+    t: 0, ti: 0, phase: "approach", done: false, pausedAt: 0,
+    zoom: 1, zoomFrom: 1, zoomTo: 1, zoomT0: 0, zoomDur: 1.4,
+    bodies: [], flash: null, crater: null, heat: 0,
+    scale: 1, rRem: r2, parts: [], shake: 0
+  };
+  // mass fractions (defaults if parent did not pass absolute masses)
+  let f1;
+  if (S.m1 && S.m2) f1 = S.m1 / (S.m1 + S.m2);
+  else f1 = (r1*r1*r1) / (r1*r1*r1 + r2*r2*r2);
+  f1 = clamp(f1, 1e-12, 0.5);                        // body 1 is the impactor, never the larger
+  S.f1 = f1; S.f2 = 1 - f1;
+  S.pal1 = PAL[(f._comp1 || "rock")] || PAL.rock;
+  S.pal2 = PAL[(f._comp2 || "rock")] || PAL.rock;
+  S.palR = S.pal2;
+
+  // geometry
+  const ang = clamp(+(f._angle != null ? f._angle : 45), 0, 90);
+  const bRaw = clamp(+(f._b != null ? f._b : 0.5), 0, 1);
+  const psi = -(90 - ang) * Math.PI/180;
+  const u = {x: Math.cos(psi), y: Math.sin(psi)};
+  const nr = {x: -u.y, y: u.x};
+  const R = S.R;
+  const off = bRaw * R * 0.90;
+  const hit = {x: nr.x*off, y: nr.y*off};
+  const cpos = {x: hit.x - u.x*r1, y: hit.y - u.y*r1};
+  const L0 = 5.6*R + 2.2*r1;
+  S.u = u; S.nr = nr; S.hit = hit; S.cpos = cpos;
+  S.start = {x: cpos.x - u.x*L0, y: cpos.y - u.y*L0};
+  const hl = Math.hypot(hit.x, hit.y);
+  const hdir = hl > 1e-9 ? {x: hit.x/hl, y: hit.y/hl} : {x: -u.x, y: -u.y};
+  S.flashAt = {x: hdir.x*r2*0.78, y: hdir.x*0 + hdir.y*r2*0.78};
+  S.ejectDir = hdir;
+  S.zoomTo = {ACCRETION:0.60, DISRUPTION:0.50, SUPERCATASTROPHIC:0.44, HIT_AND_RUN:0.70, CRATERING:1.02, MERGE:0.94, BOUNCE:0.88}[f.regime] || 0.8;
+  S.zoomDur = f.regime === "CRATERING" ? 0.5 : 1.8;
+  S.heat = 1;
+  layout();
+  S.zscale = S.scale / S.r2 * 1.0;                   // unused helper
+
+  // placeholder bodies for the approach phase
+  S.bodies = [
+    {role:"target", m:S.f2, r:r2, x:0, y:0, vx:0, vy:0, pal:S.pal2, ghost:true, src:false},
+    {role:"impactor", m:f1, r:r1, x:S.start.x, y:S.start.y, vx:0, vy:0, pal:S.pal1, ghost:true, src:false, minPx:3.2}
+  ];
+  S.parts = [];
+  $("hint").classList.remove("show");
+  $("bPause").textContent = "Pause"; $("bPause").classList.remove("on");
+  paused = false; acc = 0;
+  updateHud(true);
+}
+
+function massScale(){
+  // world units are km; masses are fractions of the total
+  return S.r2 > 0 ? S.r2 : 1;
+}
+
+function volRadius(frac){
+  // radius (km) of a body holding `frac` of the total mass, assuming the target's density
+  return S.r2 * Math.pow(Math.max(frac,1e-9) * (S.m1 && S.m2 ? (S.m1+S.m2)/S.m2 : 1), 1/3);
+}
+
+function impact(){
+  const S0 = S, f = F, d = f.diagnostics, sc = f.scene;
+  S0.impacted = true;
+  S0.ti = 0;
+  S0.flash = {x:S0.flashAt.x, y:S0.flashAt.y, t0:S0.t, r0:S0.R*(S0.regime==="CRATERING"?0.38:(S0.regime==="SUPERCATASTROPHIC"?1.15:0.72))};
+  S0.zoomFrom = S0.zoom; S0.zoomT0 = S0.t + 0.15;
+  S0.heat = 1;
+  S0.heatT0 = S0.t;
+
+  const rnd = S0.rnd, R = S0.R, r1 = S0.r1, r2 = S0.r2, f1 = S0.f1, f2 = S0.f2;
+  const u = S0.u, nr = S0.nr, cpos = S0.cpos, hit = S0.hit;
+  const regime = S0.regime;
+  const remF = clamp(+d.largest_remnant_frac, 0, 1);
+  const debF = clamp(+d.debris_frac, 0, 1);
+  const N = Math.max(0, Math.min(400, Math.round(+sc.fragment_count || 0)));
+  const evRatio = clamp((+sc.ejecta_speed_kms || 0) / Math.max(+d.v_esc_kms || 1, 1e-6), 0.05, 1.2);
+  const bc = {x: f1*cpos.x, y: f1*cpos.y};
+  const bodies = [];
+
+  const Gp = () => GM_VIS * Math.pow(S0.remRef || S0.r2, 3);    // visual GM assigned after remnant known
+  function vcirc(mFrac, r){ return Math.sqrt(Gp()*mFrac / Math.max(r, 1e-6)); }
+
+  function addFragment(x,y,vx,vy,m,heat){
+    bodies.push({role:"fragment", m:m, r:0, x:x, y:y, vx:vx, vy:vy, rs:0, src:false, born:S0.t, heat: heat==null?1:heat, seed:rnd()});
+  }
+  // debris weights
+  function weights(n){
+    const w = []; let sum = 0;
+    for (let i=0;i<n;i++){ const v = Math.exp(0.75*gauss(rnd)); w.push(v); sum += v; }
+    for (let i=0;i<n;i++) w[i] /= sum;
+    return w;
+  }
+  function assignSizes(){
+    const frs = bodies.filter(b => b.role === "fragment");
+    if (!frs.length) return;
+    const mAvg = frs.reduce((s,b)=>s+b.m,0)/frs.length;
+    for (const b of frs){
+      const k = Math.cbrt(b.m/mAvg);
+      b.rs = clamp(0.9 + 2.2*Math.pow(k,0.9), 0.9, 4.6);
+      b.col = b.col || S0.palR;
+    }
+  }
+  function zeroCOM(){
+    let px=0, py=0;
+    for (const b of bodies){ px += b.m*b.vx; py += b.m*b.vy; }
+    for (const b of bodies){ b.vx -= px; b.vy -= py; }
+  }
+  function recoilTo(src){
+    let px=0, py=0;
+    for (const b of bodies){ if (b!==src) { px += b.m*b.vx; py += b.m*b.vy; } }
+    src.vx = -px/src.m; src.vy = -py/src.m;
+  }
+
+  if (regime === "BOUNCE"){
+    S0.remRef = r2;
+    const e = 0.82;
+    const v1x = (1-f1)*u.x, v1y = (1-f1)*u.y, v2x = -f1*u.x, v2y = -f1*u.y;
+    const tgt = {role:"remnant", m:f2, r:r2, x:0, y:0, vx:-e*v2x, vy:-e*v2y, pal:S0.pal2, src:true, minPx:0};
+    const imp = {role:"remnant", m:f1, r:r1, x:cpos.x, y:cpos.y, vx:-e*v1x, vy:-e*v1y, pal:S0.pal1, src:true, minPx: r1*S0.scale < 3 ? 3.2 : 0};
+    bodies.push(tgt, imp);
+    zeroCOM();
+  }
+  else if (regime === "MERGE"){
+    S0.remRef = r2;
+    const rr = volRadius(remF >= 1 ? 1 : remF);
+    S0.remRef = rr;
+    const rem = {role:"remnant", m:1, r:rr, x:bc.x, y:bc.y, vx:0, vy:0, pal: blendPal(S0.pal1, S0.pal2, f1), src:true, minPx:0};
+    bodies.push(rem);
+    const n = Math.min(N, 6);
+    const w = weights(n);
+    for (let i=0;i<n;i++){
+      const a = rnd()*6.2832, d0 = rr*(1.02 + rnd()*0.25);
+      const sp = (0.35 + 0.5*rnd()) * vcirc(1, d0);
+      addFragment(Math.cos(a)*d0, Math.sin(a)*d0, Math.cos(a+1.3)*sp, Math.sin(a+1.3)*sp, w[i]*0.004, 1);
+    }
+    recoilTo(rem);
+  }
+  else if (regime === "ACCRETION"){
+    const mRem = clamp(remF, 0.3, 0.999);
+    const rr = volRadius(mRem);
+    S0.remRef = rr; S0.remFrac = mRem;
+    const rem = {role:"remnant", m:mRem, r:rr, x:bc.x, y:bc.y, vx:0, vy:0, pal: blendPal(S0.pal1, S0.pal2, f1*1.4), src:true, minPx:0};
+    bodies.push(rem);
+    const w = weights(N);
+    const dir = (rnd() < 0.5 ? 1 : -1);   // one rotation sense for a coherent disk
+    for (let i=0;i<N;i++){
+      const rr0 = rr * (1.32 + 1.9*Math.pow(rnd(), 1.35));
+      const th = rnd()*6.2832;
+      const vc = vcirc(mRem, rr0);
+      const scv = (0.86 + 0.30*rnd());
+      const vr = (0.02 + 0.10*rnd()) * vc;
+      const tx = -Math.sin(th)*dir, ty = Math.cos(th)*dir;
+      const rx = Math.cos(th), ry = Math.sin(th);
+      addFragment(rx*rr0, ry*rr0, tx*vc*scv + rx*vr, ty*vc*scv + ry*vr, w[i]*(1-mRem), 0.55 + 0.45*rnd());
+    }
+    recoilTo(rem);
+  }
+  else if (regime === "HIT_AND_RUN"){
+    const mT = clamp(remF, 0.4, 0.95);
+    const remM = Math.max(1 - mT - 0.02, f1*0.6);
+    const mD = Math.max(0, 1 - mT - remM);
+    const rT = volRadius(mT);
+    const rI = volRadius(remM);
+    S0.remRef = rT;
+    const turn = 0.30 * (rnd() < 0.5 ? 1 : -1) + 0.10;
+    const ci = Math.cos(turn), si = Math.sin(turn);
+    const vidx = (0.42 + 0.12*rnd());
+    const tgt = {role:"remnant", m:mT, r:rT, x:0, y:0, vx:0, vy:0, pal:S0.pal2, src:true, minPx:0};
+    const imp = {role:"remnant", m:remM, r:rI, x:cpos.x - u.x*rI*0.6, y:cpos.y - u.y*rI*0.6,
+                 vx:(u.x*ci - u.y*si)*vidx, vy:(u.x*si + u.y*ci)*vidx, pal: blendPal(S0.pal1, S0.pal2, 0.45), src:true, minPx:0};
+    bodies.push(tgt, imp);
+    const n = Math.min(N, 180), w = weights(n);
+    for (let i=0;i<n;i++){
+      const t = rnd();
+      const base = {x: lerp(0, cpos.x, t) + (rnd()-0.5)*rT*0.5, y: lerp(0, cpos.y, t) + (rnd()-0.5)*rT*0.5};
+      const sp = (0.45 + 0.75*rnd()) * (0.7 + 0.6*evRatio) * vcirc(mT, rT) * 0.62;
+      const a = Math.atan2(u.y, u.x) + (rnd()-0.5)*2.4;
+      addFragment(base.x, base.y, Math.cos(a)*sp + u.x*0.25, Math.sin(a)*sp + u.y*0.25, w[i]*mD, 0.6+0.4*rnd());
+    }
+    if (mD <= 0) zeroCOM();
+    else recoilTo(tgt);
+  }
+  else if (regime === "CRATERING"){
+    S0.remRef = r2;
+    const tgt = {role:"remnant", m: Math.max(1 - Math.min(debF, 0.01), 0.99), r:r2, x:0, y:0, vx:0, vy:0, pal:S0.pal2, src:true, minPx:0};
+    bodies.push(tgt);
+    const ed = S0.ejectDir;
+    const baseA = Math.atan2(ed.y, ed.x);
+    const n = Math.max(14, Math.min(N, 60)), w = weights(n);
+    const vref = vcirc(1, r2) * 0.62;
+    for (let i=0;i<n;i++){
+      const a = baseA + (rnd()-0.5)*(1.9 + 1.3*evRatio) + (rnd()<0.5?-0.18:0.18);
+      const sp = vref * (0.30 + 0.85*Math.pow(rnd(), 0.8)) * (0.75 + 0.7*evRatio);
+      const d0 = r2*(0.985 + 0.03*rnd());
+      addFragment(Math.cos(baseA)*d0, Math.sin(baseA)*d0, Math.cos(a)*sp, Math.sin(a)*sp, w[i]*Math.max(debF, 5e-4), 0.7+0.3*rnd());
+    }
+    recoilTo(tgt);
+    // glowing crater scar at the impact point
+    S0.crater = {x: ed.x*r2*0.86, y: ed.y*r2*0.86, r: r2*0.20, a: 1};
+  }
+  else if (regime === "DISRUPTION"){
+    const mRem = clamp(remF, 0.05, 0.5);
+    const rr = volRadius(mRem);
+    S0.remRef = rr; S0.remFrac = mRem;
+    const rem = {role:"remnant", m:mRem, r:rr, x:bc.x, y:bc.y, vx:0, vy:0, pal: blendPal(S0.pal1, S0.pal2, 0.5), src:true, minPx:0};
+    bodies.push(rem);
+    const w = weights(N), dir = (rnd()<0.5?1:-1);
+    for (let i=0;i<N;i++){
+      const rr0 = rr * (1.55 + 3.1*Math.pow(rnd(), 1.25));
+      const th = rnd()*6.2832;
+      const vc = vcirc(mRem, rr0);
+      const scv = 0.82 + 0.34*rnd();
+      const vr = (0.28 + 0.55*rnd()) * vc;
+      const tx = -Math.sin(th)*dir, ty = Math.cos(th)*dir, rx = Math.cos(th), ry = Math.sin(th);
+      addFragment(bc.x+rx*rr0, bc.y+ry*rr0, tx*vc*scv + rx*vr, ty*vc*scv + ry*vr, w[i]*(1-mRem), 0.6+0.4*rnd());
+    }
+    recoilTo(rem);
+  }
+  else { // SUPERCATASTROPHIC
+    const mRem = clamp(remF, 0, 0.15);
+    let rem = null;
+    if (mRem > 0.03){
+      const rr = volRadius(mRem);
+      S0.remRef = rr; S0.remFrac = mRem;
+      rem = {role:"remnant", m:mRem, r:rr, x:bc.x, y:bc.y, vx:0, vy:0, pal: blendPal(S0.pal1, S0.pal2, 0.5), src:true, minPx:0};
+      bodies.push(rem);
+    } else { S0.remRef = r2*0.35; }
+    const w = weights(N), dir = (rnd()<0.5?1:-1);
+    const vref = Math.sqrt(Gp()*0.5 / Math.max(S0.remRef, 1e-6)) * 0.9;
+    for (let i=0;i<N;i++){
+      const rr0 = R * (0.35 + 1.5*Math.pow(rnd(), 1.4));
+      const th = rnd()*6.2832;
+      const sp = vref * (0.55 + 0.85*rnd()) * (0.8 + 0.5*evRatio) * (rem ? 1 : 0.85);
+      const sw = (0.25 + 0.35*rnd()) * sp * dir;
+      const rx = Math.cos(th), ry = Math.sin(th);
+      addFragment(rx*rr0, ry*rr0, rx*sp - ry*sw, ry*sp + rx*sw, w[i]*(1-mRem), 0.65+0.35*rnd());
+    }
+    if (rem) recoilTo(rem); else zeroCOM();
+  }
+
+  assignSizes();
+  S0.bodies = bodies;
+  S0.maxRemMass = bodies.filter(b=>b.src).reduce((m,b)=>Math.max(m,b.m), 0);
+  S0.parts = bodies.filter(b=>b.role==="fragment");
+  S0.shake = regime === "SUPERCATASTROPHIC" ? 1 : regime === "DISRUPTION" ? 0.7 : 0.35;
+}
+
+function blendPal(a,b,t){
+  return {
+    hi: mixHex(a.hi,b.hi,t), mid: mixHex(a.mid,b.mid,t), lo: mixHex(a.lo,b.lo,t),
+    edge: mixHex(a.edge,b.edge,t), rim: mixHex(a.rim,b.rim,t), glow: mixHex(a.glow,b.glow,t),
+    hot: a.hot, cool: a.cool, hotRGB: a.hotRGB, coolRGB: a.coolRGB
+  };
+}
+function mixHex(h1,h2,t){ const c = mix(hexRGB(h1),hexRGB(h2),t); return rgba(c,1); }
+
+/* ------------------------------------------------------------------ physics step */
+function step(dt){
+  const b = S.bodies;
+  if (!S.impacted){
+    S.t += dt;
+    const p = clamp(S.t / T_APP, 0, 1);
+    const e = p*p*(3-2*p)*0.35 + p*0.65;             // gentle ease-in
+    const tgt = b[0], imp = b[1];
+    imp.x = lerp(S.start.x, S.cpos.x, e);
+    imp.y = lerp(S.start.y, S.cpos.y, e);
+    if (S.t >= T_APP){ S.t = T_APP; impact(); S.phase = "contact"; }
+    return;
+  }
+  S.t += dt; S.ti = S.t - T_APP;
+  if (S.ti >= T_END){ S.done = true; return; }
+
+  const Gp = GM_VIS * Math.pow(S.remRef || S.r2, 3);
+  const eps2base = Math.pow((S.remRef || S.r2) * 0.06, 2);
+  const settle = S.ti > T_FLASH + T_DEBRIS;
+  const damp = settle && (S.regime === "ACCRETION" || S.regime === "DISRUPTION") ? 0.22 : 0;
+  const srcs = [];
+  for (const o of b) if (o.src && o.m > 0) srcs.push(o);
+  const dead = [];
+
+  // source-source gravity
+  for (let i=0;i<srcs.length;i++) for (let j=i+1;j<srcs.length;j++){
+    const A = srcs[i], B = srcs[j];
+    const dx = B.x-A.x, dy = B.y-A.y, d2 = dx*dx+dy*dy + eps2base, inv = 1/Math.sqrt(d2), f = Gp*inv*inv*inv;
+    A.vx += f*B.m*dx*dt; A.vy += f*B.m*dy*dt;
+    B.vx -= f*A.m*dx*dt; B.vy -= f*A.m*dy*dt;
+  }
+  // fragments feel the sources; sources feel the recoil
+  for (const p of b){
+    if (p.role !== "fragment") continue;
+    let ax = 0, ay = 0;
+    for (const s of srcs){
+      const dx = s.x-p.x, dy = s.y-p.y, d2 = dx*dx+dy*dy + eps2base, inv = 1/Math.sqrt(d2), f = Gp*s.m*inv*inv*inv;
+      const fx = f*dx, fy = f*dy;
+      ax += fx; ay += fy;
+      s.vx -= fx*p.m/s.m*dt; s.vy -= fy*p.m/s.m*dt;
+    }
+    p.vx += ax*dt; p.vy += ay*dt;
+  }
+  // integrate + absorb
+  for (const o of b){
+    if (o.role !== "fragment" && !o.src) continue;
+    if (damp){ const k = 1 - damp*dt; o.vx *= k; o.vy *= k; }
+    o.x += o.vx*dt; o.y += o.vy*dt;
+    if (o.role === "fragment"){
+      for (const s of srcs){
+        const dx = o.x-s.x, dy = o.y-s.y, lim = s.r*0.97;
+        if (dx*dx+dy*dy < lim*lim){
+          const M = s.m + o.m;
+          s.vx = (s.m*s.vx + o.m*o.vx)/M; s.vy = (s.m*s.vy + o.m*o.vy)/M;
+          s.m = M; s.r = Math.max(s.r, volRadius(M));
+          dead.push(o);
+          S.flashTiny = null;
+          break;
+        }
+      }
+    }
+  }
+  if (dead.length){
+    S.bodies = b.filter(o => dead.indexOf(o) < 0);
+    S.parts = S.bodies.filter(o => o.role === "fragment");
+    // keep the total visual mass honest: absorbed debris grows the remnant a touch
+  }
+}
+
+/* ------------------------------------------------------------------ render */
+function frame(now){
+  requestAnimationFrame(frame);
+  let dt = (now - lastNow) / 1000; lastNow = now;
+  if (!isFinite(dt) || dt < 0) dt = 0; dt = Math.min(dt, 0.05);
+
+  if (S && !paused && !S.done){
+    acc += dt * speed;
+    let guard = 0;
+    while (acc >= SUB && guard < 24){ step(SUB); acc -= SUB; guard++; if (S.done) break; }
+    if (acc > SUB*24) acc = 0;
+    // camera zoom + shake
+    const zt = S.zoomT0 ? clamp((S.t - S.zoomT0)/S.zoomDur, 0, 1) : 0;
+    if (S.impacted) S.zoom = lerp(S.zoomFrom, S.zoomTo, smooth(zt));
+    S.shake *= Math.pow(0.0015, dt);
+    if (S.done){
+      $("hint").classList.add("show");
+    }
+  }
+  render(now);
+  if (S && (frameNo++ % 3 === 0)) updateHud(false);
+}
+
+function drawBackdrop(now){
+  ctx.fillStyle = "#040912"; ctx.fillRect(0,0,W,H);
+  const g = ctx.createRadialGradient(W*0.5, H*0.52, 0, W*0.5, H*0.52, Math.max(W,H)*0.72);
+  g.addColorStop(0, "rgba(18,34,62,0.55)"); g.addColorStop(0.55, "rgba(8,16,32,0.25)"); g.addColorStop(1, "rgba(2,5,12,0)");
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  ctx.drawImage(starLayer, 0, 0, W, H);
+  const t = now/1000;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (const s of twinkles){
+    const a = 0.20 + 0.55 * Math.pow(0.5 + 0.5*Math.sin(t*s.sp + s.ph), 3);
+    ctx.fillStyle = "rgba("+s.c+","+a.toFixed(3)+")";
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+}
+
+let camX = 0, camY = 0;
+function wx(x){ return W/2 + (x - camX) * S.z; }
+function wy(y){ return H/2 + (y - camY) * S.z; }
+
+function render(now){
+  drawBackdrop(now);
+  if (!S || !S.scale) return;
+  const z = S.zoom;
+  S.z = S.scale * z;
+  camX = 0; camY = 0;
+  if (S.shake > 0.01){
+    camX += Math.sin(now*0.07)*S.remRef*0.035*S.shake;
+    camY += Math.cos(now*0.09)*S.remRef*0.035*S.shake;
+  }
+  const bodies = S.bodies;
+
+  // ---- trails / debris ------------------------------------------------
+  const parts = S.parts;
+  if (parts.length){
+    // dust/smoke pass (subtle, non-additive)
+    ctx.save();
+    for (const p of parts){
+      const sx = wx(p.x), sy = wy(p.y);
+      if (sx < -60 || sy < -60 || sx > W+60 || sy > H+60) continue;
+      const age = S.impacted ? (S.t - p.born) : 0;
+      const heat = clamp(1 - age/1.8, 0, 1) * p.heat;
+      if (heat > 0.35) continue;
+      const rs = Math.max(0.8, p.rs * (0.55 + 0.45*z));
+      const a = clamp((0.28 - heat) * 0.35, 0, 0.08);
+      if (a <= 0) continue;
+      ctx.fillStyle = `rgba(120,110,100,${a})`;
+      ctx.beginPath(); ctx.arc(sx, sy, rs*2.4, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+
+    // hot embers pass
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    for (const p of parts){
+      const sx = wx(p.x), sy = wy(p.y);
+      if (sx < -40 || sy < -40 || sx > W+40 || sy > H+40) continue;
+      const age = S.impacted ? (S.t - p.born) : 0;
+      const heat = clamp(1 - age/1.9, 0, 1) * p.heat;
+      const hot = mix(p.col.coolRGB, p.col.hotRGB, heat);
+      const cool = p.col.coolRGB;
+      const rs = Math.max(0.75, p.rs * (0.55 + 0.45*z));
+      const tl = 0.06 + heat*0.03;
+      const tx = wx(p.x - p.vx*tl), ty = wy(p.y - p.vy*tl);
+      const grd = ctx.createLinearGradient(tx, ty, sx, sy);
+      grd.addColorStop(0, rgba(hot, 0));
+      grd.addColorStop(1, rgba(hot, 0.45 + 0.35*heat));
+      ctx.strokeStyle = grd; ctx.lineWidth = Math.max(0.7, rs*0.95); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(sx, sy); ctx.stroke();
+      // core
+      ctx.fillStyle = rgba(heat > 0.25 ? hot : cool, 0.92);
+      ctx.beginPath(); ctx.arc(sx, sy, rs, 0, 6.2832); ctx.fill();
+      if (heat > 0.18){
+        const gg = ctx.createRadialGradient(sx, sy, 0, sx, sy, rs*5.0);
+        gg.addColorStop(0, rgba(hot, 0.40*heat)); gg.addColorStop(1, rgba(hot, 0));
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(sx, sy, rs*5.0, 0, 6.2832); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---- bodies -----------------------------------------------------------
+  for (const b of bodies){
+    if (b.role === "fragment") continue;
+    drawBody(b);
+  }
+
+  // ---- impact flash + shockwave + dust ---------------------------------
+  if (S.flash){
+    const ft = S.t - S.flash.t0;
+    const dur = S.regime === "SUPERCATASTROPHIC" ? 0.7 : 0.55;
+    if (ft >= 0 && ft < dur){
+      const p = ft/dur, e = 1 - Math.pow(1-p, 3);
+      const fx = wx(S.flash.x), fy = wy(S.flash.y);
+      const R0 = S.flash.r0 * S.z;
+      const Rr = R0 * (0.35 + 1.85*e);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      // core glow
+      const gg = ctx.createRadialGradient(fx, fy, 0, fx, fy, Rr);
+      const a1 = Math.pow(1-p, 1.4);
+      gg.addColorStop(0, "rgba(255,255,248,"+(0.98*a1).toFixed(3)+")");
+      gg.addColorStop(0.12, "rgba(255,244,210,"+(0.92*a1).toFixed(3)+")");
+      gg.addColorStop(0.28, "rgba(255,190,110,"+(0.62*a1).toFixed(3)+")");
+      gg.addColorStop(0.55, "rgba(255,110,50,"+(0.22*a1).toFixed(3)+")");
+      gg.addColorStop(1, "rgba(255,70,30,0)");
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(fx, fy, Rr, 0, 6.2832); ctx.fill();
+      // shockwave ring
+      const sw = R0 * (0.4 + 3.2*e);
+      ctx.strokeStyle = "rgba(255,236,200,"+(0.55*(1-p)).toFixed(3)+")";
+      ctx.lineWidth = Math.max(1.2, (3.5*(1-p)));
+      ctx.beginPath(); ctx.arc(fx, fy, sw, 0, 6.2832); ctx.stroke();
+      // secondary ring
+      ctx.strokeStyle = "rgba(255,170,110,"+(0.22*(1-p)).toFixed(3)+")";
+      ctx.lineWidth = Math.max(1, (2.0*(1-p)));
+      ctx.beginPath(); ctx.arc(fx, fy, sw*0.72, 0, 6.2832); ctx.stroke();
+      ctx.restore();
+      // ejecta plume (non-additive, dusty)
+      const plumeN = 18;
+      ctx.save();
+      for(let i=0;i<plumeN;i++){
+        const ang = (i/plumeN)*Math.PI*2 + p*0.2;
+        const dist = R0*(0.2 + e*(1.2 + (i%3)*0.25));
+        const px = fx + Math.cos(ang)*dist;
+        const py = fy + Math.sin(ang)*dist;
+        const pr = R0*(0.18 + (1-p)*0.22) * (0.6 + (i%4)*0.12);
+        const pg = ctx.createRadialGradient(px,py,0,px,py,pr);
+        const alpha = 0.20*(1-p);
+        pg.addColorStop(0, `rgba(255,210,150,${alpha})`);
+        pg.addColorStop(0.45, `rgba(170,110,70,${alpha*0.55})`);
+        pg.addColorStop(1, "rgba(80,50,35,0)");
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px,py,pr,0,6.2832); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---- phase chip -------------------------------------------------------
+  let ph = "approach";
+  if (S.impacted){ const ti = S.ti; ph = ti < T_FLASH ? "contact" : (ti < T_FLASH+T_DEBRIS ? "debris" : (S.done ? "hold  ·  press R to replay" : "settling")); }
+  if (ph !== S._ph){ S._ph = ph; $("phase").textContent = ph; }
+}
+
+function drawBody(b){
+  const sx = wx(b.x), sy = wy(b.y);
+  let rp = b.r * S.z;
+  const minPx = (b.minPx || 0) * clamp(S.zoom*1.25, 0.6, 1.2);
+  rp = Math.max(rp, minPx, 1.2);
+  if (sx < -rp*2 || sy < -rp*2 || sx > W+rp*2 || sy > H+rp*2) return;
+  const pal = b.pal;
+  const rot = (S.t || 0) * (b.spin || (b.role==="impactor"?0.12:0.07)) + (b.seedA || 0);
+
+  // atmosphere / outer glow
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  const gg = ctx.createRadialGradient(sx, sy, rp*0.84, sx, sy, rp*1.55);
+  gg.addColorStop(0, hexA(pal.glow, 0.28)); gg.addColorStop(0.55, hexA(pal.glow, 0.10)); gg.addColorStop(1, hexA(pal.glow, 0));
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(sx, sy, rp*1.55, 0, 6.2832); ctx.fill();
+  ctx.restore();
+
+  // base shaded sphere
+  const g = ctx.createRadialGradient(sx - rp*0.36, sy - rp*0.38, rp*0.06, sx, sy, rp*1.04);
+  g.addColorStop(0, pal.hi); g.addColorStop(0.34, pal.mid); g.addColorStop(0.78, pal.lo); g.addColorStop(1, pal.edge);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, rp, 0, 6.2832); ctx.fill();
+
+  ctx.save(); ctx.beginPath(); ctx.arc(sx, sy, rp, 0, 6.2832); ctx.clip();
+
+  // surface bands / continents / ice streaks
+  if (rp > 10){
+    ctx.save();
+    ctx.translate(sx, sy); ctx.rotate(-0.35);
+    const bands = rp > 60 ? 8 : 5;
+    for (let i=0;i<bands;i++){
+      const yy = -rp + (i+0.5)*(2*rp/bands) + Math.sin(rot*0.3 + i*1.7)*rp*0.06;
+      const hh = rp*(0.10 + (i%3)*0.03);
+      ctx.globalAlpha = 0.08 + (i%2)*0.03;
+      ctx.fillStyle = i%2===0 ? "rgba(20,10,8,0.9)" : "rgba(255,235,210,0.8)";
+      ctx.beginPath(); ctx.ellipse(0, yy, rp*1.05, hh, 0, 0, 6.2832); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // craters / cloud swirls
+  if (rp > 18){
+    for (let i=0;i<10;i++){
+      const a = (b.seedA || 1.2) + i*2.399 + rot*0.02;
+      const rr2 = (0.15 + ((i*37)%20)/100) * rp;
+      const d = rp * (0.15 + ((i*53)%60)/100);
+      const bx = sx + Math.cos(a)*d;
+      const by = sy + Math.sin(a*1.35)*d*0.82;
+      const bg = ctx.createRadialGradient(bx-rr2*0.25, by-rr2*0.25, rr2*0.05, bx, by, rr2);
+      bg.addColorStop(0, "rgba(0,0,0,0)");
+      bg.addColorStop(0.55, "rgba(0,0,0,0.10)");
+      bg.addColorStop(0.8, "rgba(255,240,220,0.08)");
+      bg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, rr2, 0, 6.2832); ctx.fill();
+    }
+  }
+
+  // terminator shadow
+  const sh = ctx.createRadialGradient(sx + rp*0.58, sy + rp*0.52, rp*0.12, sx + rp*0.35, sy + rp*0.30, rp*1.7);
+  sh.addColorStop(0, "rgba(2,4,10,0)"); sh.addColorStop(0.45, "rgba(2,4,10,0.18)"); sh.addColorStop(0.72, "rgba(2,4,10,0.58)"); sh.addColorStop(1, "rgba(2,4,10,0.92)");
+  ctx.globalAlpha = 1; ctx.fillStyle = sh; ctx.fillRect(sx-rp, sy-rp, rp*2, rp*2);
+
+  // specular highlight
+  const sp = ctx.createRadialGradient(sx - rp*0.42, sy - rp*0.42, 0, sx - rp*0.42, sy - rp*0.42, rp*0.55);
+  sp.addColorStop(0, "rgba(255,255,255,0.35)"); sp.addColorStop(0.35, "rgba(255,255,255,0.10)"); sp.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = sp; ctx.fillRect(sx-rp, sy-rp, rp*2, rp*2);
+
+  // heat overlay after the impact
+  if (S.impacted && b.src && S.ti < 2.8){
+    const h = clamp(1 - S.ti/2.8, 0, 1);
+    const hg = ctx.createRadialGradient(sx + rp*0.1, sy, rp*0.1, sx, sy, rp);
+    hg.addColorStop(0, "rgba(255,245,220,"+(0.25*h).toFixed(3)+")");
+    hg.addColorStop(0.45, "rgba(255,150,70,"+(0.28*h).toFixed(3)+")");
+    hg.addColorStop(0.85, "rgba(255,90,40,"+(0.22*h).toFixed(3)+")");
+    hg.addColorStop(1, "rgba(255,220,160,"+(0.45*h).toFixed(3)+")");
+    ctx.fillStyle = hg; ctx.fillRect(sx-rp, sy-rp, rp*2, rp*2);
+  }
+
+  // crater scar
+  if (S.crater && b.src){
+    const cx = sx + (S.crater.x)*S.z, cy = sy + (S.crater.y)*S.z, cr = S.crater.r*S.z;
+    const ca = clamp(1 - S.ti/3.6, 0.25, 1);
+    const cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+    cg.addColorStop(0, "rgba(18,8,6,"+(0.82*ca).toFixed(3)+")");
+    cg.addColorStop(0.45, "rgba(70,28,14,"+(0.58*ca).toFixed(3)+")");
+    cg.addColorStop(0.68, "rgba(255,170,90,"+(0.40*ca).toFixed(3)+")");
+    cg.addColorStop(1, "rgba(255,150,70,0)");
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.2832); ctx.fill();
+  }
+  ctx.restore();
+
+  // rim light
+  ctx.save();
+  ctx.strokeStyle = hexA(pal.rim, 0.35); ctx.lineWidth = Math.max(0.8, rp*0.03);
+  ctx.beginPath(); ctx.arc(sx, sy, rp*0.985, -1.2, Math.PI+0.6); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.10)"; ctx.lineWidth = Math.max(0.6, rp*0.015);
+  ctx.beginPath(); ctx.arc(sx, sy, rp*0.99, Math.PI+0.9, Math.PI*2+0.2); ctx.stroke();
+  ctx.restore();
+}
+
+/* ------------------------------------------------------------------ HUD / controls */
+let lastHud = "";
+function updateHud(force){
+  if (!S || !F) return;
+  const t = S.impacted ? Math.min(S.t, T_APP + T_END) : S.t;
+  const remNow = S.impacted ? (S.bodies.filter(b=>b.src).reduce((m,b)=>Math.max(m,b.m),0)) : +F.diagnostics.largest_remnant_frac;
+  const key = (S.phase) + "|" + t.toFixed(1) + "|" + remNow.toFixed(2);
+  if (!force && key === lastHud) return;
+  lastHud = key;
+  $("hT").textContent = t.toFixed(1) + " s";
+  if (S.impacted) $("hRem").textContent = (remNow/Math.max(1e-9, S.bodies.filter(b=>b.src||b.role==="fragment").reduce((m,b)=>m+b.m,0))) * 100 >= 99.5 ? "100%" : Math.round(remNow*100) + "%";
+}
+
+function restart(){ if (F) start(); }
+function syncPause(){ $("bPause").textContent = paused ? "Resume" : "Pause"; $("bPause").classList.toggle("on", paused); }
+
+$("bRestart").addEventListener("click", restart);
+$("bPause").addEventListener("click", () => { paused = !paused; syncPause(); });
+document.querySelectorAll(".ctrl button[data-sp]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    speed = +btn.dataset.sp;
+    document.querySelectorAll(".ctrl button[data-sp]").forEach(x => x.classList.toggle("on", x === btn));
+  });
+});
+window.addEventListener("keydown", e => {
+  if (e.code === "Space"){ e.preventDefault(); paused = !paused; syncPause(); }
+  if (e.key === "r" || e.key === "R") restart();
+});
+canvas.addEventListener("click", () => { if (S && S.done) restart(); });
+
+/* ------------------------------------------------------------------ boot */
+const DEMO = {
+  ACCRETION: {regime:"ACCRETION", diagnostics:{v_esc_kms:9.52, speed_ratio:1.019, q_ratio:0.80, largest_remnant_frac:0.88, debris_frac:0.12},
+    scene:{r1_km:3400, r2_km:6371, fragment_count:54, ejecta_speed_kms:4.2}, narrative:{headline:"Partial accretion leaves a survivor and a disk"},
+    _m1:6.4e23, _m2:6.0e24, _angle:45, _b:0.4, _comp1:"rock", _comp2:"rock"},
+  CRATERING: {regime:"CRATERING", diagnostics:{v_esc_kms:0.000089, speed_ratio:68300, q_ratio:2.3e-4, largest_remnant_frac:0.9995, debris_frac:0.0005},
+    scene:{r1_km:0.000365, r2_km:0.08, fragment_count:24, ejecta_speed_kms:0.9}, narrative:{headline:"A local impact leaves the target intact"},
+    _m1:610, _m2:4.8e9, _angle:73, _b:0.05, _comp1:"rock", _comp2:"rock"},
+  BOUNCE: {regime:"BOUNCE", diagnostics:{v_esc_kms:0.358, speed_ratio:0.34, q_ratio:0.04, largest_remnant_frac:1, debris_frac:0},
+    scene:{r1_km:260, r2_km:260, fragment_count:0, ejecta_speed_kms:0}, narrative:{headline:"A glancing contact that ends in a rebound"},
+    _m1:2.5e20, _m2:2.5e20, _angle:80, _b:0.2, _comp1:"rock", _comp2:"rock"},
+  HIT_AND_RUN: {regime:"HIT_AND_RUN", diagnostics:{v_esc_kms:10.0, speed_ratio:1.40, q_ratio:0.25, largest_remnant_frac:0.70, debris_frac:0.06},
+    scene:{r1_km:1800, r2_km:6371, fragment_count:48, ejecta_speed_kms:4.6}, narrative:{headline:"A grazing hit that both bodies survive"},
+    _m1:1.5e23, _m2:5.97e24, _angle:18, _b:0.75, _comp1:"rock", _comp2:"rock"},
+  DISRUPTION: {regime:"DISRUPTION", diagnostics:{v_esc_kms:3.33, speed_ratio:2.40, q_ratio:3.3, largest_remnant_frac:0.31, debris_frac:0.69},
+    scene:{r1_km:3000, r2_km:3000, fragment_count:150, ejecta_speed_kms:2.9}, narrative:{headline:"The collision breaks both bodies apart"},
+    _m1:2.5e23, _m2:2.5e23, _angle:70, _b:0.2, _comp1:"rock", _comp2:"rock"},
+  SUPERCATASTROPHIC: {regime:"SUPERCATASTROPHIC", diagnostics:{v_esc_kms:3.33, speed_ratio:6.0, q_ratio:20.8, largest_remnant_frac:0.085, debris_frac:0.915},
+    scene:{r1_km:3000, r2_km:3000, fragment_count:260, ejecta_speed_kms:5.8}, narrative:{headline:"Nothing coherent is left behind"},
+    _m1:2.5e23, _m2:2.5e23, _angle:70, _b:0.2, _comp1:"ice", _comp2:"rock"},
+  MERGE: {regime:"MERGE", diagnostics:{v_esc_kms:3.27, speed_ratio:0.92, q_ratio:0.56, largest_remnant_frac:1, debris_frac:0},
+    scene:{r1_km:2500, r2_km:2500, fragment_count:4, ejecta_speed_kms:0.4}, narrative:{headline:"Two bodies settle into one"},
+    _m1:2e23, _m2:2e23, _angle:80, _b:0.1, _comp1:"rock", _comp2:"iron"}
+};
+
+resize();
+requestAnimationFrame(function boot(now){
+  lastNow = now;
+  const q = new URLSearchParams(location.search);
+  if (q.get("demo")){
+    setForecast(DEMO[q.get("demo") || "ACCRETION"] || DEMO.ACCRETION);
+    if (q.get("t")){ // fast-forward for static screenshots
+      const target = +q.get("t"); let g = 0;
+      while (!S.done && S.t < target && g++ < 4000) step(SUB);
+      // settle zoom for the shot
+      S.zoom = S.impacted ? S.zoomTo : 1; if (S.zoomT0) S.zoomFrom = S.zoom;
+    }
+  }
+  requestAnimationFrame(frame);
+});
+})();
+</script>
+</body>
+</html>

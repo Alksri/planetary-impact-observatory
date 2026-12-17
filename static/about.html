@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How It Works — IMPACT</title>
+<meta name="description" content="How IMPACT uses the Gemini API to forecast planetary collision outcomes and animate them.">
+<meta name="theme-color" content="#040912">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23040912'/%3E%3Cellipse cx='20' cy='21' rx='16' ry='5.5' transform='rotate(-22 20 21)' fill='none' stroke='%23e2b24a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23e2b24a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.about-hero{padding:42px 0 10px}
+.about-hero .lead{max-width:780px}
+.pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:34px}
+.step{padding:24px 22px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.72),rgba(8,16,30,.72));position:relative;overflow:hidden}
+.step .n{font:700 11px/1 var(--mono);color:var(--gold);letter-spacing:.14em;margin-bottom:14px}
+.step h3{margin:0 0 8px;font-size:19px;letter-spacing:-.01em}
+.step p{margin:0;font-size:13.5px;line-height:1.72;color:var(--muted)}
+.step::after{content:"";position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(226,178,74,.18);background:rgba(226,178,74,.05)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.info-card{padding:28px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.72),rgba(8,16,30,.72))}
+.info-card h3{margin:10px 0 10px;font-size:24px;letter-spacing:-.02em}
+.info-card p,.info-card li{color:var(--muted);line-height:1.75;font-size:14px}
+.info-card ul{margin:10px 0 0;padding-left:18px;display:grid;gap:8px}
+.info-card li::marker{color:var(--gold)}
+.callout{margin-top:18px;padding:16px 18px;border-radius:14px;border:1px solid rgba(226,178,74,.22);background:rgba(226,178,74,.06);color:var(--ink2);font-size:13.5px;line-height:1.7}
+.callout b{color:var(--gold2)}
+.mono{font-family:var(--mono);font-size:.95em}
+.flow{margin-top:34px;padding:26px;border-radius:22px;border:1px solid var(--line);background:rgba(10,20,36,.55)}
+.flow-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.flow-node{padding:12px 16px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);font:600 12px/1.3 var(--mono);color:var(--ink2)}
+.flow-node.gold{border-color:rgba(226,178,74,.35);color:var(--gold2);background:rgba(226,178,74,.06)}
+.flow-arrow{color:var(--dim);font-family:var(--mono)}
+@media (max-width:1000px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
+@media (max-width:600px){.pipeline{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="bg-neb" aria-hidden="true"></div>
+<div class="page">
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/index.html" aria-label="IMPACT home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><radialGradient id="plg" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff4d2"/><stop offset=".42" stop-color="#e2b24a"/><stop offset="1" stop-color="#7c4d14"/></radialGradient></defs><ellipse cx="20" cy="20.5" rx="17.5" ry="5.6" transform="rotate(-22 20 20.5)" stroke="#e2b24a" stroke-opacity=".45" stroke-width="1.5"/><circle cx="20" cy="20" r="9.6" fill="url(#plg)"/><path d="M2.9 25.9c5.2 3 12.6 2.8 19.4.3" stroke="#f0c766" stroke-width="1.9" stroke-linecap="round"/><circle cx="33.6" cy="9.2" r="1.5" fill="#9fd0ec"/></svg>
+      <span class="brand-name">IMPACT</span><span class="brand-sub">Planetary Collision Observatory</span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a class="nav-link" data-page="index.html" href="/index.html">Home</a>
+        <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+        <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+        <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+      </nav>
+      <span class="engine-pill" id="enginePill" title="Checking engine…"><i></i><span id="enginePillText">Checking…</span><b id="enginePillModel"></b></span>
+      <a class="nav-cta" href="/simulate.html"><span class="lbl">Launch Simulator</span> <span class="arr">→</span></a>
+      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="about-hero">
+    <p class="eyebrow">How it works</p>
+    <h1>Gemini reasons. <br><span class="gold-text">Physics decides the story.</span></h1>
+    <p class="lead">IMPACT is a transparent prototype: it turns two-body collision inputs into a structured forecast, validates the result, explains it in plain language, and renders a deterministic 2D replay.</p>
+  </section>
+
+  <div class="flow reveal-up">
+    <p class="eyebrow-sm">The pipeline</p>
+    <div class="flow-row">
+      <span class="flow-node">User inputs</span><span class="flow-arrow">→</span>
+      <span class="flow-node gold">Gemini Analyst</span><span class="flow-arrow">→</span>
+      <span class="flow-node">Schema/Validator</span><span class="flow-arrow">→</span>
+      <span class="flow-node gold">Gemini Critic</span><span class="flow-arrow">→</span>
+      <span class="flow-node">Repair (if needed)</span><span class="flow-arrow">→</span>
+      <span class="flow-node gold">Gemini Interpreter</span><span class="flow-arrow">→</span>
+      <span class="flow-node">Canvas replay</span>
+    </div>
+  </div>
+
+  <section class="pipeline">
+    <article class="step reveal-up"><div class="n">01 / ANALYZE</div><h3>Structured forecast</h3><p>The analyst model receives the collision inputs and returns strict JSON: regime, diagnostics (v/v<sub>esc</sub>, Q<sub>R</sub>/Q*<sub>D</sub>, angular momentum, remnant/debris), scene parameters, confidence and warnings.</p></article>
+    <article class="step reveal-up"><div class="n">02 / VALIDATE</div><h3>Guardrails</h3><p>Inputs are range-checked. The forecast is validated against a schema and physical sanity rules (ratios, fractions, regime consistency). Bad outputs are sent back for repair.</p></article>
+    <article class="step reveal-up"><div class="n">03 / CRITIQUE</div><h3>Second opinion</h3><p>A critic pass reviews the forecast for internal consistency. If it fails, the system issues a repair prompt with the exact issues and revalidates.</p></article>
+    <article class="step reveal-up"><div class="n">04 / VISUALIZE</div><h3>Replay + briefing</h3><p>The interpreter writes a plain-language briefing. The browser renders a deterministic Canvas animation using the forecast's scene parameters — no external physics engine.</p></article>
+  </section>
+
+  <section class="split">
+    <article class="info-card reveal-up">
+      <p class="eyebrow-sm">Inputs</p>
+      <h3>What you control</h3>
+      <ul>
+        <li><b>Masses &amp; radii</b> — the two bodies (kg / km), from spacecraft to planets.</li>
+        <li><b>Speed, angle, impact parameter</b> — how fast and how direct the encounter is.</li>
+        <li><b>Spin</b> — rotation periods (hours) for context.</li>
+        <li><b>Composition &amp; strength</b> — rock/ice/iron and intact/fractured/rubble, which affect disruption threshold.</li>
+      </ul>
+      <div class="callout"><b>Presets:</b> Theia → Early Earth, DART → Dimorphos, Chicxulub → Earth, Shoemaker–Levy 9 → Jupiter.</div>
+    </article>
+    <article class="info-card reveal-up">
+      <p class="eyebrow-sm">Transparency</p>
+      <h3>Honest by design</h3>
+      <ul>
+        <li><b>Gemini is the AI layer.</b> The app uses the <span class="mono">google-genai</span> SDK for analyst/critic/interpreter calls.</li>
+        <li><b>Offline fallback.</b> If Gemini is unavailable (missing/invalid/suspended key), the app falls back to a local analytic decision tree and labels the result clearly.</li>
+        <li><b>Not an N-body/SPH solver.</b> This is an educational prototype for exploring regimes, not mission-grade simulation.</li>
+        <li><b>Warnings matter.</b> Out-of-range or boundary cases are flagged in the result.</li>
+      </ul>
+      <div class="callout"><b>Setup:</b> put your key in <span class="mono">planetary-impact/.env</span> as <span class="mono">GEMINI_API_KEY=...</span> and restart <span class="mono">python app.py</span>.</div>
+    </article>
+  </section>
+
+  <section class="section" style="padding-top:34px">
+    <div class="glass reveal-up" style="padding:30px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+      <div>
+        <p class="eyebrow-sm">See it in action</p>
+        <h2 style="margin:10px 0 0;font-size:30px;letter-spacing:-.02em">The best explanation is a collision.</h2>
+        <p style="margin:10px 0 0;color:var(--muted);max-width:56ch;line-height:1.7">Run a preset, tweak one variable, and watch the regime change.</p>
+      </div>
+      <a class="btn btn-primary" href="/simulate.html">Open Simulator <span class="arr">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div><div class="foot-brand">IMPACT</div><p><b>Planetary Collision Observatory.</b> Educational prototype. Not a substitute for full N-body/SPH simulation.</p></div>
+  <div class="foot-r"><div class="foot-links"><a href="/index.html">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></div><div class="foot-note">Gemini API · Python stdlib · Canvas 2D</div></div>
+</footer>
+</div>
+<script src="/site.js"></script>
+</body>
+</html>
