@@ -44,6 +44,13 @@ static/
   site.js         # shared UI (starfield/nav/status)
 ```
 
+## Contributors
+
+- **[@Alksri](https://github.com/Alksri)** — project lead: architecture, Gemini pipeline, simulator, UI/UX
+- **[@sonakshisingha89-cmd](https://github.com/sonakshisingha89-cmd)** — co-maintainer: project partner, review, testing, documentation
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for details and contribution guidelines.
+
 ## Notes
 - Put your Gemini key in `.env` (`GEMINI_API_KEY=...`). `.env` is gitignored.
 - Model names auto-discover; override with `GEMINI_MODEL` / `GEMINI_CHEAP` in `.env` if needed.
