@@ -4,7 +4,7 @@
 [functions]
   node_bundler = "esbuild"
   external_node_modules = ["pyodide"]
-  included_files = ["physics.py", "validation.py"]
+  included_files = ["physics.py", "validation.py", "node_modules/pyodide/**"]
 
 [[redirects]]
   from = "/predict"
