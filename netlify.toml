@@ -1,0 +1,22 @@
+[build]
+  publish = "static"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["pyodide"]
+  included_files = ["physics.py", "validation.py"]
+
+[[redirects]]
+  from = "/predict"
+  to = "/.netlify/functions/predict"
+  status = 200
+
+[[redirects]]
+  from = "/api/status"
+  to = "/status.json"
+  status = 200
+
+[[redirects]]
+  from = "/static/*"
+  to = "/:splat"
+  status = 200
