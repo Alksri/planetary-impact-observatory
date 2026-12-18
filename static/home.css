@@ -1,9 +1,5 @@
 .hero{position:relative;isolation:isolate;background:black;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero .wrap{min-height:clamp(570px,49vw,890px);display:flex;align-items:center}
-#motion{display:grid;place-items:center;position:absolute;right:4%;bottom:24px;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff59;background:#080a0e99;color:white;cursor:pointer}
-#motion:hover{background:#151920;border-color:var(--gold)}
-#motion:not(.stopped) path:last-child,#motion.stopped path:first-child{display:none}
-@media(max-width:700px){#motion{top:12px;right:12px}}
 .intro{padding:56px 0 64px}
 .intro h1{font:600 clamp(68px,6.55vw,116px)/.99 var(--display);letter-spacing:-.062em;margin-left:-.05em}
 

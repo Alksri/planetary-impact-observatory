@@ -140,12 +140,8 @@ $("previous").onclick=()=>visit((target+8)%9);
 $("next").onclick=()=>visit((target+1)%9);
 
 function sync(){
-  $("play-time").innerHTML=icon(playing?"M8 5v14M16 5v14":"M7 4l12 8-12 8Z");
-  $("play-time").title=touring?(playing?"Pause tour":"Resume tour"):(playing?"Pause orbits":"Play orbits");
-  $("play-time").setAttribute("aria-label",$("play-time").title);
   invalidate();
 }
-$("play-time").onclick=()=>{playing=!playing;sync()};
 reduced.onchange=()=>{
   if(reduced.matches){
     opening=1;
@@ -235,7 +231,7 @@ sky.onkeydown=e=>{
   const move={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
   if(move[e.key])rotate(...move[e.key]);
   else if(["+","=","-"].includes(e.key))scale(e.key==="-"?.8:1.25);
-  else if(e.code==="Space")$("play-time").click();
+  else if(e.code==="Space"){playing=!playing;sync()}
   else return;
   e.preventDefault();
 };

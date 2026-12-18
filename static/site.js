@@ -22,23 +22,4 @@
       link.setAttribute("aria-current", "page");
     }
   }
-  // engine status pill (shared)
-  window.loadEnginePill = async function(){
-    const pill = $("enginePill"), txt = $("enginePillText"), model = $("enginePillModel");
-    if (!pill) return;
-    try {
-      const r = await fetch('/api/status');
-      const s = await r.json();
-      pill.classList.toggle('live', s.engine === 'gemini');
-      pill.classList.toggle('offline', s.engine !== 'gemini');
-      txt.textContent = s.engine === 'gemini' ? 'Gemini live' : 'Offline engine';
-      model.textContent = s.engine === 'gemini' ? (s.analyst || '') : '';
-      pill.title = s.detail || '';
-      window.__engineStatus = s;
-    } catch(e){
-      pill.classList.add('offline'); txt.textContent = 'Status unknown'; pill.title = 'Status unavailable';
-      window.__engineStatus = {engine:'offline', detail:String(e)};
-    }
-  };
-  window.loadEnginePill();
 })();

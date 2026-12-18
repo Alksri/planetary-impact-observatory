@@ -106,21 +106,16 @@
   }
 
   for(const card of document.querySelectorAll(".regime-card[id]")){
-    const button=document.createElement("button");
-    button.type="button";
-    button.className="impact-diagram";
-    button.innerHTML='<canvas width="800" height="240" aria-hidden="true"></canvas><span aria-hidden="true"></span>';
-    const ctx=button.firstChild.getContext("2d");
+    const diagram=document.createElement("div");
+    diagram.className="impact-diagram";
+    diagram.innerHTML='<canvas width="800" height="240" aria-hidden="true"></canvas>';
+    const ctx=diagram.firstChild.getContext("2d");
     if(!ctx)continue;
     ctx.scale(2,2);
-    card.querySelector("h3").after(button);
+    card.querySelector("h3").after(diagram);
     let visible=false,playing=!reduced.matches,elapsed=playing?0:duration,last=0,raf=0;
     function draw(){paint(ctx,card.id,elapsed)}
     function sync(){
-      const action=playing?"Pause":elapsed>=duration?"Replay":"Play";
-      button.title=action+" "+card.querySelector(".rc-name").textContent+" animation";
-      button.setAttribute("aria-label",button.title);
-      button.lastChild.textContent=playing?"Ⅱ":elapsed>=duration?"↻":"▶";
       cancelAnimationFrame(raf);
       last=0;
       draw();
@@ -133,13 +128,9 @@
       if(elapsed>=duration){elapsed=duration;playing=false;sync();return}
       draw();raf=requestAnimationFrame(frame);
     }
-    button.onclick=()=>{
-      if(elapsed>=duration)elapsed=0;
-      playing=!playing;sync();
-    };
     new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;sync();
-    },{threshold:.25}).observe(button);
+    },{threshold:.25}).observe(diagram);
     reduced.addEventListener("change",()=>{
       if(reduced.matches){playing=false;elapsed=duration;sync()}
     });

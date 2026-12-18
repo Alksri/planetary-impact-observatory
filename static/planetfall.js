@@ -1,6 +1,5 @@
 (() => {
   const film = document.getElementById('planetfall');
-  const control = document.getElementById('motion');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let enabled = !reduced.matches, visible = true;
   // Type once, leaving the full sentence available to assistive technology.
@@ -48,10 +47,7 @@
   }
   function update() {
     if (!enabled && typingTimer) finishTyping();
-    control.classList.toggle('stopped', !enabled);
     film.parentElement.classList.toggle('paused', !enabled);
-    control.title = enabled ? 'Pause background motion' : 'Play background motion';
-    control.setAttribute('aria-label', control.title);
     if (!enabled || !visible || document.hidden || document.querySelector('#demo').open) {
       film.pause();
       return;
@@ -61,7 +57,6 @@
       if (error.name !== 'AbortError') { enabled = false; update(); }
     });
   }
-  control.onclick = () => { enabled = !enabled; update(); };
   reduced.onchange = () => { enabled = !reduced.matches; update(); };
   document.addEventListener('visibilitychange', update);
   new MutationObserver(update).observe(document.querySelector('#demo'), {attributes:true, attributeFilter:['open']});

@@ -45,10 +45,8 @@
 #planet-tour{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;height:40px;padding:0 14px;border:1px solid var(--line2);background:#10151dee;color:var(--ink);border-radius:8px;font-size:14px}
 #solar-system #planet-tour svg{width:17px;height:17px;color:var(--gold)}
 #solar-system #planet-tour[aria-pressed=true]{border-color:var(--gold)}
-.impact-diagram{display:block;position:relative;width:100%;margin:16px 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.impact-diagram{display:block;position:relative;width:100%;margin:16px 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
 .impact-diagram canvas{display:block;width:100%;height:auto}
-.impact-diagram span{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);color:var(--ink);font:16px/1 var(--sans)}
-.impact-diagram:hover span{border-color:var(--gold);color:var(--gold)}
 [data-theme=light] .tile-sym{color:var(--muted)}
 [data-theme=light] #encounter-menu .thumbnail{mask-image:linear-gradient(90deg,#000 55%,transparent 90%)}
 @media(max-width:1120px){.nav-in{gap:14px}.nav-right{gap:8px}#map-hint{display:none}}

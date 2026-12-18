@@ -165,7 +165,6 @@ details.more[open] summary::before{transform:rotate(45deg)}
       <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
     </nav>
     <div class="nav-right">
-      <a class="engine-pill" id="enginePill" href="/about.html#engines"><i></i><span id="enginePillText">Checking engine</span><b id="enginePillModel" hidden></b></a>
       <button class="burger" id="burger" aria-label="Menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
@@ -237,7 +236,6 @@ details.more[open] summary::before{transform:rotate(45deg)}
         </details>
         <div class="form-error" id="formError" role="alert" hidden></div>
         <button type="submit" class="predict" id="predictBtn"><span class="spin" aria-hidden="true"></span><span class="label" id="predictLabel">Run simulation</span><span class="ic" aria-hidden="true">→</span></button>
-        <p class="engine-note" id="engineNote"><i></i><span>Checking which engine is available…</span></p>
         <p class="progress-note" id="progressNote" role="status" aria-live="polite" hidden><i></i><span id="progressText"></span></p>
       </form>
     </aside>
@@ -261,7 +259,6 @@ details.more[open] summary::before{transform:rotate(45deg)}
           <span class="badge"><i></i><span id="badgeText">—</span></span>
           <span class="chip" id="confChip">Confidence</span>
           <span class="v-spacer"></span>
-          <span class="chip" id="engineChip">Engine</span>
           <span class="chip" id="criticChip">Referee</span>
           <span class="chip" id="timeChip">—</span>
         </div>
@@ -354,14 +351,13 @@ function readForm(){
 }
 let engineInfo = null, loading = false, sceneReady = false, pendingForecast = null, msgTimer = null;
 const MSG = { gemini: ["Consulting the analyst…", "Asking for strict JSON…", "Validator checking ratios…", "Referee recomputing the numbers…", "Interpreter writing the briefing…"], offline: ["Evaluating escape speed and impact energy…", "Classifying against the disruption threshold…", "Checking regime boundaries…", "Writing the briefing…"] };
-function setEngineUI(st){ engineInfo = st || {engine:"offline", detail:"Status unknown"}; const note = $("engineNote"); if (engineInfo.engine === "gemini"){ note.innerHTML = "<i></i><span><b>Gemini live.</b> A second model checks the forecast for inconsistencies.</span>"; note.title = "Gemini API · " + (engineInfo.detail||""); } else { note.innerHTML = "<i></i><span><b>Offline analytic engine.</b> Forecasts use local calculations while Gemini is unavailable.</span>"; note.title = engineInfo.detail || ""; } }
-async function loadStatus(){ try { const r = await fetch("/api/status"); const s = await r.json(); setEngineUI(s); if (window.__engineStatus){} } catch(e){ setEngineUI({engine:"offline", detail:String(e)}); } }
+async function loadStatus(){ try { const r = await fetch("/api/status"); const s = await r.json(); engineInfo = s; } catch(e){ engineInfo = null; } }
 function sendForecast(fc){ const f = $("scene"); if (!f.contentWindow) return; if (!sceneReady){ pendingForecast = fc; return; } f.contentWindow.postMessage({ type:"forecast", forecast: fc }, "*"); }
 $("scene").addEventListener("load", () => { sceneReady = true; if (pendingForecast){ const p = pendingForecast; pendingForecast = null; $("scene").contentWindow.postMessage({ type:"forecast", forecast: p }, "*"); } });
 function setLoading(on){ loading = on;
   $("resetBtn").disabled = on;
   document.querySelectorAll("#impactForm input, #impactForm select").forEach(field => field.disabled = on);
-  const res = $("results"), btn = $("predictBtn"); res.classList.toggle("is-loading", on); res.setAttribute("aria-busy", on ? "true" : "false"); btn.disabled = on; btn.classList.toggle("loading", on); $("predictLabel").textContent = on ? "Forecasting…" : "Run simulation"; $("engineNote").hidden = on; $("progressNote").hidden = !on; clearInterval(msgTimer); if (on){ const msgs = MSG[(engineInfo && engineInfo.engine === "gemini") ? "gemini" : "offline"]; let i = 0; const set = t => { $("progressText").textContent = t; $("veilText").textContent = t; }; set(msgs[0]); msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); set(msgs[i]); }, 1500); } }
+  const res = $("results"), btn = $("predictBtn"); res.classList.toggle("is-loading", on); res.setAttribute("aria-busy", on ? "true" : "false"); btn.disabled = on; btn.classList.toggle("loading", on); $("predictLabel").textContent = on ? "Forecasting…" : "Run simulation"; $("progressNote").hidden = !on; clearInterval(msgTimer); if (on){ const msgs = MSG[(engineInfo && engineInfo.engine === "gemini") ? "gemini" : "offline"]; let i = 0; const set = t => { $("progressText").textContent = t; $("veilText").textContent = t; }; set(msgs[0]); msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); set(msgs[i]); }, 1500); } }
 async function predict(presetKey){
   if (loading) return; if (presetKey) applyPreset(presetKey); hideError(); const parsed = readForm(); if (parsed.errs.length){
     showError(parsed.errs[0]);
@@ -393,7 +389,6 @@ function renderResult(data, sent){
   setText("badgeText", REGIME_LABEL[regime]);
   const conf = ["high","medium","low"].indexOf(f.confidence) >= 0 ? f.confidence : "medium";
   const cc = $("confChip"); cc.className = "chip conf-" + conf; cc.textContent = "Confidence · " + conf;
-  const ec = $("engineChip"); if (data.engine === "gemini"){ ec.className = "chip gemini"; ec.textContent = "Gemini live"; ec.title = data.engine_note || "Gemini API"; } else { ec.className = "chip offline"; ec.textContent = "Offline analytic"; ec.title = data.engine_note || "Local analytic engine"; }
   const critic = data.critic || {}; const issues = Array.isArray(critic.issues) ? critic.issues : []; const critChip = $("criticChip");
   if (critic.verdict === "pass"){ critChip.className = "chip ok"; critChip.textContent = "Referee: pass"; critChip.title = data.engine === "gemini" ? "An independent model recomputed the diagnostics and found no discrepancy above tolerance." : "The analytic engine checked its diagnostics for completeness and consistency."; }
   else { critChip.className = "chip bad"; critChip.textContent = "Referee: " + issues.length + " issue" + (issues.length===1?"":"s"); critChip.title = issues.map(i => (i.field||"?")+": "+(i.problem||"") + (i.fix?" → "+i.fix:"")).join("\n") || "The referee did not pass this forecast."; }

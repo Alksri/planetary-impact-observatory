@@ -1,7 +1,7 @@
 // A perspective particle field aligned with the impact in the cover artwork.
 (() => {
   const canvas=document.querySelector('#ejecta');
-  const ctx=canvas.getContext('2d'), toggle=document.querySelector('#motion');
+  const ctx=canvas.getContext('2d');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   let running=!reduce.matches, visible=true, raf=0, last=0, time=0;
   let w,h,cx,cy,span,shift=0,target=0;
@@ -82,9 +82,6 @@
   }
   function sync(){
     cancelAnimationFrame(raf);
-    toggle.setAttribute('aria-label',running?'Pause background motion':'Play background motion');
-    toggle.title=toggle.getAttribute('aria-label');
-    toggle.classList.toggle('stopped',!running);
     if(running && visible && !document.hidden && !document.querySelector('#demo').open){
       last=performance.now();raf=requestAnimationFrame(tick);
     }
@@ -92,7 +89,6 @@
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas);
   new MutationObserver(sync).observe(document.querySelector('#demo'),{attributes:true,attributeFilter:['open']});
-  toggle.onclick=()=>{running=!running;sync()};
   reduce.onchange=()=>{running=!reduce.matches;sync()};
   document.addEventListener('visibilitychange',sync);
   canvas.parentElement.addEventListener('pointermove',e=>{target=e.clientX/w-.5});

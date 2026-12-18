@@ -101,7 +101,6 @@
 
 <div class="ctrl" id="ctrl" style="display:none">
   <button id="bRestart" title="Restart (R)">↻ Restart</button>
-  <button id="bPause" title="Pause (Space)">Pause</button>
   <span class="sep"></span>
   <button data-sp="0.5">½×</button>
   <button data-sp="1" class="on">1×</button>
@@ -273,7 +272,7 @@ function setForecast(f){
 window.setForecast = setForecast;
 window.addEventListener("message", e => {
   if (e.data && e.data.type === "forecast") setForecast(e.data.forecast);
-  if (e.data && e.data.type === "pause") { paused = !!e.data.value; syncPause(); }
+  if (e.data && e.data.type === "pause") { paused = !!e.data.value;  }
 });
 
 function fmtSigned(x){
@@ -351,7 +350,6 @@ function start(){
   ];
   S.parts = [];
   $("hint").classList.remove("show");
-  $("bPause").textContent = "Pause"; $("bPause").classList.remove("on");
   paused = false; acc = 0; dirty=true; lastNow=performance.now();
   updateHud(true);
 }
@@ -661,7 +659,6 @@ function frame(now){
     S.shake *= Math.pow(0.0015, dt);
     if (S.done){
       $("hint").classList.add("show");
-      $("bPause").textContent = "Replay";
     }
   }
   render(now);
@@ -943,15 +940,12 @@ function updateHud(force){
 }
 
 function restart(){ if (F) start(); }
-function syncPause(){ $("bPause").textContent = paused ? "Resume" : "Pause"; $("bPause").classList.toggle("on", paused); }
 
 $("bRestart").addEventListener("click", restart);
 function togglePlayback(){
   if (S && S.done) return restart();
   paused = !paused;
-  syncPause();
 }
-$("bPause").addEventListener("click", togglePlayback);
 document.querySelectorAll(".ctrl button[data-sp]").forEach(btn => {
   btn.addEventListener("click", () => {
     speed = +btn.dataset.sp;
@@ -1002,7 +996,7 @@ requestAnimationFrame(function boot(now){
       S.zoom = S.impacted ? S.zoomTo : 1; if (S.zoomT0) S.zoomFrom = S.zoom;
     }
   }
-  if(reduced.matches && q.has("demo")){paused=true;syncPause();}
+  if(reduced.matches && q.has("demo")){paused=true;}
   requestAnimationFrame(frame);
 });
 })();
