@@ -263,8 +263,7 @@ function frame(now){
       if(!reduced.matches)spin-=dt*.19;
       if(dwell>=4.2){
         dwell=0;
-        if(target===bodies.length-1)visit(-1);
-        else visit(target+1,true);
+        visit((target+1)%bodies.length,true);
       }
     }
   }

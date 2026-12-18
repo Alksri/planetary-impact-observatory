@@ -106,7 +106,6 @@
   <button data-sp="1" class="on">1×</button>
   <button data-sp="2">2×</button>
 </div>
-<div class="hint" id="hint">click or press R to replay</div>
 
 <div class="idle" id="idle">
   <div class="orb"><div class="ring"></div><div class="ring r2"></div><div class="sun"></div></div>
@@ -349,7 +348,6 @@ function start(){
     {role:"impactor", m:f1, r:r1, x:S.start.x, y:S.start.y, vx:0, vy:0, pal:S.pal1, ghost:true, src:false, minPx:3.2}
   ];
   S.parts = [];
-  $("hint").classList.remove("show");
   paused = false; acc = 0; dirty=true; lastNow=performance.now();
   updateHud(true);
 }
@@ -646,6 +644,7 @@ function frame(now){
   let dt = (now - lastNow) / 1000; lastNow = now;
   if (!isFinite(dt) || dt < 0) dt = 0; dt = Math.min(dt, 0.05);
 
+  if (S?.done && !paused) start();
   if(!dirty && (!S || paused || S.done))return;
   dirty=false;
   if (S && !paused && !S.done){
@@ -657,9 +656,6 @@ function frame(now){
     const zt = S.zoomT0 ? clamp((S.t - S.zoomT0)/S.zoomDur, 0, 1) : 0;
     if (S.impacted) S.zoom = lerp(S.zoomFrom, S.zoomTo, smooth(zt));
     S.shake *= Math.pow(0.0015, dt);
-    if (S.done){
-      $("hint").classList.add("show");
-    }
   }
   render(now);
   if (S && (frameNo++ % 3 === 0)) updateHud(false);
@@ -996,7 +992,6 @@ requestAnimationFrame(function boot(now){
       S.zoom = S.impacted ? S.zoomTo : 1; if (S.zoomT0) S.zoomFrom = S.zoom;
     }
   }
-  if(reduced.matches && q.has("demo")){paused=true;}
   requestAnimationFrame(frame);
 });
 })();

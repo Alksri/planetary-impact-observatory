@@ -113,27 +113,23 @@
     if(!ctx)continue;
     ctx.scale(2,2);
     card.querySelector("h3").after(diagram);
-    let visible=false,playing=!reduced.matches,elapsed=playing?0:duration,last=0,raf=0;
+    let visible=false,elapsed=0,last=0,raf=0;
     function draw(){paint(ctx,card.id,elapsed)}
     function sync(){
       cancelAnimationFrame(raf);
       last=0;
       draw();
-      if(visible && playing && !document.hidden)raf=requestAnimationFrame(frame);
+      if(visible && !document.hidden)raf=requestAnimationFrame(frame);
     }
     function frame(now){
       if(last && now-last<30){raf=requestAnimationFrame(frame);return}
-      if(last)elapsed+=Math.min(.08,(now-last)/1000);
+      if(last)elapsed=(elapsed+Math.min(.08,(now-last)/1000)*(reduced.matches?.35:1))%duration;
       last=now;
-      if(elapsed>=duration){elapsed=duration;playing=false;sync();return}
       draw();raf=requestAnimationFrame(frame);
     }
     new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting;sync();
-    },{threshold:.25}).observe(diagram);
-    reduced.addEventListener("change",()=>{
-      if(reduced.matches){playing=false;elapsed=duration;sync()}
-    });
+    }).observe(diagram);
     window.addEventListener("themechange",draw);
     document.addEventListener("visibilitychange",sync);
     sync();
