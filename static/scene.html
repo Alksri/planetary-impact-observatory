@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Impact scene</title>
+<link rel="icon" href="/assets/orbit.svg">
 <style>
   :root{
     --ink:#e8eef7; --muted:#8ea3bd; --line:rgba(160,190,230,.16);
-    --bg:#040912; --gold:#e2b24a;
+    --bg:#06090f; --gold:#ff8048;
     --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",ui-monospace,monospace;
     --sans:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
   }
@@ -36,7 +37,7 @@
   .ctrl .sep{width:1px;height:20px;background:var(--line);margin:0 3px}
   .idle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
        background:radial-gradient(60% 60% at 50% 45%,rgba(20,40,70,.45),transparent 70%);transition:opacity .4s}
-  .idle.hide{opacity:0;pointer-events:none}
+  .idle.hide{display:none}
   .idle .orb{position:relative;width:120px;height:120px}
   .idle .orb .sun{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;
        background:radial-gradient(circle at 35% 35%,#fff3c4,#e2b24a 45%,#b4601e);box-shadow:0 0 30px rgba(226,178,74,.7)}
@@ -51,10 +52,40 @@
        letter-spacing:.14em;text-transform:uppercase;color:rgba(160,185,215,.55);opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
   .hint.show{opacity:1}
   @media (prefers-reduced-motion: reduce){ .idle .orb .ring{animation-duration:40s} }
+  .ctrl button{min-height:36px;font-size:12px;letter-spacing:0;border-radius:7px;background:#11161eee}
+  .ctrl button:focus-visible{outline:2px solid white}
+  .hud,.phase{background:#090d15d9;border-radius:8px}
+  .hint{left:16px;transform:none;bottom:26px;color:var(--muted);letter-spacing:0;text-transform:none;font-size:12px}
+  @media(max-width:560px){.hint{display:none}}
+  @media(max-width:680px){
+    .hud{top:10px;left:10px;min-width:0;padding:10px}
+    .hud .headline,.hud .grid{display:none}
+    .phase{top:10px;right:10px;letter-spacing:0}
+    .ctrl{bottom:10px;right:0;left:0;justify-content:center;gap:4px}
+    .ctrl button{font-size:11px;padding:6px 8px}
+    .ctrl .sep{display:none}
+  }
+  canvas.orbit{cursor:grab;touch-action:none}
+  canvas.orbit:active{cursor:grabbing}
+  canvas:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+  .view-tools{position:absolute;display:flex;align-items:center;gap:6px;left:14px;bottom:14px}
+  .view-tools button{min-height:36px;background:#11161eee;border:1px solid var(--line);border-radius:7px;color:var(--ink);font:600 12px var(--mono);cursor:pointer;padding:0 10px}
+  #viewToggle[aria-pressed=true]{border-color:#ff80487a;color:#ffa36f}
+  .view-tools button:disabled{cursor:default}
+  #resetView[hidden]+small{display:none}
+  .view-tools small{font:12px var(--sans);color:#c4cbd6;margin-left:4px}
+  .hint{display:none}
+  @media(max-width:720px){.view-tools small{display:none}}
+  @media(max-width:520px){.view-tools{bottom:54px;left:10px}.view-tools button{padding:0 7px;min-height:30px;font-size:11px}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="c" tabindex="0"></canvas>
+<div class="view-tools">
+  <button id="viewToggle" aria-label="3D view">3D</button>
+  <button id="resetView" title="Reset camera" aria-label="Reset camera">Recenter</button>
+  <small>Drag to orbit</small>
+</div>
 
 <div class="hud" id="hud" style="display:none">
   <div class="regime"><i></i><span id="hRegime">—</span></div>
@@ -83,6 +114,7 @@
   <p>waiting for a forecast</p>
 </div>
 
+<script src="orbit.js"></script>
 <script>
 window.addEventListener("error", function(e){ try { document.documentElement.setAttribute("data-err", (e.message || "error") + " @" + String(e.filename || "").split("/").pop() + ":" + e.lineno); } catch (_) {} });
 (function(){
@@ -114,6 +146,57 @@ for (const k in PAL){ const p = PAL[k]; p.hotRGB = hexRGB(p.hot); p.coolRGB = he
 
 /* ------------------------------------------------------------------ canvas */
 const canvas = $("c"), ctx = canvas.getContext("2d");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let drawOrbit=null, in3D=false, yaw=0, pitch=0, magnify=1, grab=null, dirty=true;
+const viewButton=$("viewToggle"), resetView=$("resetView");
+function configureView(enabled){
+  in3D=!!(enabled && drawOrbit);
+  viewButton.textContent=in3D?"3D":"2D";
+  viewButton.disabled=!drawOrbit;
+  viewButton.title=!drawOrbit?"WebGL unavailable — 2D replay":in3D?"Switch to 2D":"Switch to 3D";
+  viewButton.setAttribute("aria-pressed",String(in3D));
+  resetView.hidden=!in3D;
+  canvas.classList.toggle("orbit",in3D);
+  canvas.setAttribute("aria-label",in3D?"3D replay. Drag or use arrow keys to rotate. Use plus and minus to zoom.":"2D collision replay");
+  dirty=true;
+}
+try { drawOrbit=createOrbitRenderer(); } catch(error){ console.warn("Using 2D replay",error); }
+configureView(true);
+viewButton.onclick=()=>configureView(!in3D);
+resetView.onclick=()=>{ yaw=0; pitch=0; magnify=1; dirty=true; };
+function orbit(dx,dy){
+  yaw+=dx;
+  pitch=clamp(pitch+dy,-1.75,.78);
+  dirty=true;
+}
+canvas.addEventListener("pointerdown",e=>{
+  if(!in3D || !e.isPrimary)return;
+  canvas.setPointerCapture(e.pointerId);
+  grab={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!grab || e.pointerId!==grab.id)return;
+  const dx=e.clientX-grab.x,dy=e.clientY-grab.y;
+  if(!grab.moved && Math.hypot(dx,dy)<3)return;
+  grab.moved=true;
+  orbit(dx*.009,dy*.009);
+  grab.x=e.clientX;grab.y=e.clientY;
+});
+let dragged=false;
+canvas.addEventListener("lostpointercapture",()=>{dragged=grab?.moved;grab=null;});
+canvas.addEventListener("keydown",e=>{
+  if(!in3D)return;
+  const keys={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]};
+  if(keys[e.key]) orbit(...keys[e.key]);
+  else if(["+","=","-"].includes(e.key)) magnify=clamp(magnify*(e.key==="-"?.88:1.14),.55,2.4);
+  else return;
+  e.preventDefault();dirty=true;
+});
+canvas.addEventListener("wheel",e=>{
+  if(!in3D || !e.ctrlKey)return;
+  e.preventDefault();
+  magnify=clamp(magnify*Math.exp(-e.deltaY*.002),.55,2.4);dirty=true;
+},{passive:false});
 let W = 800, H = 450, DPR = 1;
 let starLayer = document.createElement("canvas");
 let twinkles = [];
@@ -154,13 +237,15 @@ function resize(){
   W = Math.max(200, rect.width); H = Math.max(160, rect.height);
   DPR = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  dirty=true;
   buildBackdrop();
   if (S) layout();
 }
 window.addEventListener("resize", resize);
 
 /* ------------------------------------------------------------------ state */
-const T_APP = 0.8, T_FLASH = 0.15, T_DEBRIS = 2.4, T_END = 6.0, SUB = 1/240, GM_VIS = 12.0;
+const T_APP = 2.25, T_FLASH = 0.15, T_DEBRIS = 2.4, T_END = 6.0, SUB = 1/240, GM_VIS = 12.0;
 let F = null, S = null, paused = false, speed = 1, lastNow = 0, acc = 0, frameNo = 0;
 
 function seedFrom(f){
@@ -177,7 +262,7 @@ function setForecast(f){
   $("hud").style.display = ""; $("phase").style.display = ""; $("ctrl").style.display = "";
   const c = REGIME_COLOR[f.regime] || "#e2b24a";
   $("hud").style.setProperty("--rc", c);
-  $("hRegime").textContent = (f.regime || "").replace("_"," ");
+  $("hRegime").textContent = (f.regime || "").replaceAll("_"," ");
   $("hHead").textContent = (f.narrative && f.narrative.headline) || "";
   $("hQ").textContent = fmtSigned(f.diagnostics.q_ratio);
   $("hV").textContent = (+f.diagnostics.speed_ratio).toFixed(2) + "×";
@@ -206,7 +291,7 @@ function fmtSigned(x){
 /* ------------------------------------------------------------------ layout / scale */
 function layout(){
   if (!S) return;
-  S.scale = (0.165 * Math.min(W, H*1.72)) / S.r2;     // px per km at zoom 1
+  S.scale = (0.165 * Math.min(W, H*1.72)) / Math.max(S.r2,S.r1);     // px per km at zoom 1
 }
 
 /* ------------------------------------------------------------------ simulation */
@@ -238,19 +323,20 @@ function start(){
   // geometry
   const ang = clamp(+(f._angle != null ? f._angle : 45), 0, 90);
   const bRaw = clamp(+(f._b != null ? f._b : 0.5), 0, 1);
-  const psi = -(90 - ang) * Math.PI/180;
+  const psi = (90 - ang) * Math.PI/180;
   const u = {x: Math.cos(psi), y: Math.sin(psi)};
-  const nr = {x: -u.y, y: u.x};
+  const nr = {x: u.y, y: -u.x};
   const R = S.R;
   const off = bRaw * R * 0.90;
-  const hit = {x: nr.x*off, y: nr.y*off};
-  const cpos = {x: hit.x - u.x*r1, y: hit.y - u.y*r1};
-  const L0 = 5.6*R + 2.2*r1;
+  // At first contact the centers must be exactly one summed radius apart.
+  const along = Math.sqrt(R*R-off*off);
+  const cpos = {x:nr.x*off-u.x*along, y:nr.y*off-u.y*along};
+  const hdir = {x:cpos.x/R,y:cpos.y/R};
+  const hit = {x:hdir.x*r2, y:hdir.y*r2};
+  const L0 = 1.2*R;
   S.u = u; S.nr = nr; S.hit = hit; S.cpos = cpos;
   S.start = {x: cpos.x - u.x*L0, y: cpos.y - u.y*L0};
-  const hl = Math.hypot(hit.x, hit.y);
-  const hdir = hl > 1e-9 ? {x: hit.x/hl, y: hit.y/hl} : {x: -u.x, y: -u.y};
-  S.flashAt = {x: hdir.x*r2*0.78, y: hdir.x*0 + hdir.y*r2*0.78};
+  S.flashAt = hit;
   S.ejectDir = hdir;
   S.zoomTo = {ACCRETION:0.60, DISRUPTION:0.50, SUPERCATASTROPHIC:0.44, HIT_AND_RUN:0.70, CRATERING:1.02, MERGE:0.94, BOUNCE:0.88}[f.regime] || 0.8;
   S.zoomDur = f.regime === "CRATERING" ? 0.5 : 1.8;
@@ -266,7 +352,7 @@ function start(){
   S.parts = [];
   $("hint").classList.remove("show");
   $("bPause").textContent = "Pause"; $("bPause").classList.remove("on");
-  paused = false; acc = 0;
+  paused = false; acc = 0; dirty=true; lastNow=performance.now();
   updateHud(true);
 }
 
@@ -335,7 +421,7 @@ function impact(){
 
   if (regime === "BOUNCE"){
     S0.remRef = r2;
-    const e = 0.82;
+    const e = .94*Math.sqrt(2*Gp()/R);
     const v1x = (1-f1)*u.x, v1y = (1-f1)*u.y, v2x = -f1*u.x, v2y = -f1*u.y;
     const tgt = {role:"remnant", m:f2, r:r2, x:0, y:0, vx:-e*v2x, vy:-e*v2y, pal:S0.pal2, src:true, minPx:0};
     const imp = {role:"remnant", m:f1, r:r1, x:cpos.x, y:cpos.y, vx:-e*v1x, vy:-e*v1y, pal:S0.pal1, src:true, minPx: r1*S0.scale < 3 ? 3.2 : 0};
@@ -384,12 +470,12 @@ function impact(){
     const rT = volRadius(mT);
     const rI = volRadius(remM);
     S0.remRef = rT;
-    const turn = 0.30 * (rnd() < 0.5 ? 1 : -1) + 0.10;
+    const turn = Math.atan2(S0.ejectDir.y,S0.ejectDir.x)+.95;
     const ci = Math.cos(turn), si = Math.sin(turn);
-    const vidx = (0.42 + 0.12*rnd());
+    const vidx = 1.08*Math.sqrt(2*Gp()/R)*mT;
     const tgt = {role:"remnant", m:mT, r:rT, x:0, y:0, vx:0, vy:0, pal:S0.pal2, src:true, minPx:0};
     const imp = {role:"remnant", m:remM, r:rI, x:cpos.x - u.x*rI*0.6, y:cpos.y - u.y*rI*0.6,
-                 vx:(u.x*ci - u.y*si)*vidx, vy:(u.x*si + u.y*ci)*vidx, pal: blendPal(S0.pal1, S0.pal2, 0.45), src:true, minPx:0};
+                 vx:ci*vidx, vy:si*vidx, pal: blendPal(S0.pal1, S0.pal2, 0.45), src:true, minPx:0};
     bodies.push(tgt, imp);
     const n = Math.min(N, 180), w = weights(n);
     for (let i=0;i<n;i++){
@@ -399,8 +485,7 @@ function impact(){
       const a = Math.atan2(u.y, u.x) + (rnd()-0.5)*2.4;
       addFragment(base.x, base.y, Math.cos(a)*sp + u.x*0.25, Math.sin(a)*sp + u.y*0.25, w[i]*mD, 0.6+0.4*rnd());
     }
-    if (mD <= 0) zeroCOM();
-    else recoilTo(tgt);
+    recoilTo(tgt);
   }
   else if (regime === "CRATERING"){
     S0.remRef = r2;
@@ -460,6 +545,16 @@ function impact(){
     if (rem) recoilTo(rem); else zeroCOM();
   }
 
+  // Give fragments an out-of-plane velocity. Keep the accretion disk thin.
+  const spread = regime==="ACCRETION" ? .055 : .39;
+  let vertical=0;
+  for(const o of bodies){
+    o.z=0;
+    o.vz=o.src?0:(o.seed*2-1)*spread*Math.hypot(o.vx,o.vy);
+    vertical+=o.m*o.vz;
+  }
+  const sum=bodies.reduce((m,o)=>m+o.m,0);
+  for(const o of bodies) o.vz-=vertical/Math.max(sum,1e-9);
   assignSizes();
   S0.bodies = bodies;
   S0.maxRemMass = bodies.filter(b=>b.src).reduce((m,b)=>Math.max(m,b.m), 0);
@@ -482,7 +577,7 @@ function step(dt){
   if (!S.impacted){
     S.t += dt;
     const p = clamp(S.t / T_APP, 0, 1);
-    const e = p*p*(3-2*p)*0.35 + p*0.65;             // gentle ease-in
+    const e = .72*p+.28*p*p;
     const tgt = b[0], imp = b[1];
     imp.x = lerp(S.start.x, S.cpos.x, e);
     imp.y = lerp(S.start.y, S.cpos.y, e);
@@ -503,18 +598,19 @@ function step(dt){
   // source-source gravity
   for (let i=0;i<srcs.length;i++) for (let j=i+1;j<srcs.length;j++){
     const A = srcs[i], B = srcs[j];
-    const dx = B.x-A.x, dy = B.y-A.y, d2 = dx*dx+dy*dy + eps2base, inv = 1/Math.sqrt(d2), f = Gp*inv*inv*inv;
-    A.vx += f*B.m*dx*dt; A.vy += f*B.m*dy*dt;
-    B.vx -= f*A.m*dx*dt; B.vy -= f*A.m*dy*dt;
+    const dx = B.x-A.x, dy = B.y-A.y, dz=B.z-A.z, d2 = dx*dx+dy*dy+dz*dz + eps2base, inv = 1/Math.sqrt(d2), f = Gp*inv*inv*inv;
+    A.vx += f*B.m*dx*dt; A.vy += f*B.m*dy*dt; A.vz += f*B.m*dz*dt;
+    B.vx -= f*A.m*dx*dt; B.vy -= f*A.m*dy*dt; B.vz -= f*A.m*dz*dt;
   }
   // fragments feel the sources; sources feel the recoil
   for (const p of b){
     if (p.role !== "fragment") continue;
     let ax = 0, ay = 0;
     for (const s of srcs){
-      const dx = s.x-p.x, dy = s.y-p.y, d2 = dx*dx+dy*dy + eps2base, inv = 1/Math.sqrt(d2), f = Gp*s.m*inv*inv*inv;
+      const dx = s.x-p.x, dy = s.y-p.y, dz=s.z-p.z, d2 = dx*dx+dy*dy+dz*dz + eps2base, inv = 1/Math.sqrt(d2), f = Gp*s.m*inv*inv*inv;
       const fx = f*dx, fy = f*dy;
       ax += fx; ay += fy;
+      p.vz += f*dz*dt; s.vz -= f*dz*p.m/s.m*dt;
       s.vx -= fx*p.m/s.m*dt; s.vy -= fy*p.m/s.m*dt;
     }
     p.vx += ax*dt; p.vy += ay*dt;
@@ -522,14 +618,15 @@ function step(dt){
   // integrate + absorb
   for (const o of b){
     if (o.role !== "fragment" && !o.src) continue;
-    if (damp){ const k = 1 - damp*dt; o.vx *= k; o.vy *= k; }
-    o.x += o.vx*dt; o.y += o.vy*dt;
+    if (damp){ const k = 1 - damp*dt; o.vx *= k; o.vy *= k; o.vz *= k; }
+    o.x += o.vx*dt; o.y += o.vy*dt; o.z += o.vz*dt;
     if (o.role === "fragment"){
       for (const s of srcs){
         const dx = o.x-s.x, dy = o.y-s.y, lim = s.r*0.97;
-        if (dx*dx+dy*dy < lim*lim){
+        if (dx*dx+dy*dy+(o.z-s.z)**2 < lim*lim){
           const M = s.m + o.m;
           s.vx = (s.m*s.vx + o.m*o.vx)/M; s.vy = (s.m*s.vy + o.m*o.vy)/M;
+          s.vz = (s.m*s.vz + o.m*o.vz)/M;
           s.m = M; s.r = Math.max(s.r, volRadius(M));
           dead.push(o);
           S.flashTiny = null;
@@ -551,6 +648,8 @@ function frame(now){
   let dt = (now - lastNow) / 1000; lastNow = now;
   if (!isFinite(dt) || dt < 0) dt = 0; dt = Math.min(dt, 0.05);
 
+  if(!dirty && (!S || paused || S.done))return;
+  dirty=false;
   if (S && !paused && !S.done){
     acc += dt * speed;
     let guard = 0;
@@ -562,6 +661,7 @@ function frame(now){
     S.shake *= Math.pow(0.0015, dt);
     if (S.done){
       $("hint").classList.add("show");
+      $("bPause").textContent = "Replay";
     }
   }
   render(now);
@@ -591,13 +691,33 @@ function wy(y){ return H/2 + (y - camY) * S.z; }
 function render(now){
   drawBackdrop(now);
   if (!S || !S.scale) return;
-  const z = S.zoom;
+  const pair=S.bodies[1];
+  // Ease into contact and keep both survivors in frame as they separate.
+  const follow=pair && pair.role!=="fragment";
+  const focus=follow?pair:S.cpos;
+  const framing=follow?1:1-smooth(S.ti/.75);
+  const extent=Math.hypot(focus.x,focus.y);
+  const pan=framing*.43;
+  const fit=Math.min(1, .39*Math.min(H,W)/(S.scale*(.57*extent+Math.max(S.r1,S.r2*.8))));
+  const z = Math.min(S.zoom,lerp(1,fit,framing));
   S.z = S.scale * z;
-  camX = 0; camY = 0;
+  camX = focus.x*pan; camY = focus.y*pan;
+  S.focusX=camX; S.focusY=camY;
   if (S.shake > 0.01){
     camX += Math.sin(now*0.07)*S.remRef*0.035*S.shake;
     camY += Math.cos(now*0.09)*S.remRef*0.035*S.shake;
   }
+  let contact;
+  if(in3D){
+    try{
+      const cameraMotion = reduced.matches ? 0 : Math.min(S.t,8)*.042;
+      contact=drawOrbit(ctx,S,W,H,DPR,yaw-.14+cameraMotion,pitch+.66,magnify);
+    }catch(error){
+      console.warn("Falling back to Canvas",error);
+      drawOrbit=null; configureView(false);
+    }
+  }
+  if(!in3D){
   const bodies = S.bodies;
 
   // ---- trails / debris ------------------------------------------------
@@ -654,14 +774,15 @@ function render(now){
     drawBody(b);
   }
 
+  }
   // ---- impact flash + shockwave + dust ---------------------------------
   if (S.flash){
     const ft = S.t - S.flash.t0;
     const dur = S.regime === "SUPERCATASTROPHIC" ? 0.7 : 0.55;
     if (ft >= 0 && ft < dur){
       const p = ft/dur, e = 1 - Math.pow(1-p, 3);
-      const fx = wx(S.flash.x), fy = wy(S.flash.y);
-      const R0 = S.flash.r0 * S.z;
+      const fx = contact?.x ?? wx(S.flash.x), fy = contact?.y ?? wy(S.flash.y);
+      const R0 = S.flash.r0 * (contact?.scale ?? S.z);
       const Rr = R0 * (0.35 + 1.85*e);
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       // core glow
@@ -705,7 +826,7 @@ function render(now){
 
   // ---- phase chip -------------------------------------------------------
   let ph = "approach";
-  if (S.impacted){ const ti = S.ti; ph = ti < T_FLASH ? "contact" : (ti < T_FLASH+T_DEBRIS ? "debris" : (S.done ? "hold  ·  press R to replay" : "settling")); }
+  if (S.impacted){ const ti = S.ti; ph = ti < T_FLASH ? "contact" : (ti < T_FLASH+T_DEBRIS ? "debris" : (S.done ? "Complete" : "settling")); }
   if (ph !== S._ph){ S._ph = ph; $("phase").textContent = ph; }
 }
 
@@ -814,19 +935,23 @@ let lastHud = "";
 function updateHud(force){
   if (!S || !F) return;
   const t = S.impacted ? Math.min(S.t, T_APP + T_END) : S.t;
-  const remNow = S.impacted ? (S.bodies.filter(b=>b.src).reduce((m,b)=>Math.max(m,b.m),0)) : +F.diagnostics.largest_remnant_frac;
-  const key = (S.phase) + "|" + t.toFixed(1) + "|" + remNow.toFixed(2);
+  // The illustrative particles must not overwrite the forecast's mass fraction.
+  const key = S.phase + "|" + t.toFixed(1);
   if (!force && key === lastHud) return;
   lastHud = key;
   $("hT").textContent = t.toFixed(1) + " s";
-  if (S.impacted) $("hRem").textContent = (remNow/Math.max(1e-9, S.bodies.filter(b=>b.src||b.role==="fragment").reduce((m,b)=>m+b.m,0))) * 100 >= 99.5 ? "100%" : Math.round(remNow*100) + "%";
 }
 
 function restart(){ if (F) start(); }
 function syncPause(){ $("bPause").textContent = paused ? "Resume" : "Pause"; $("bPause").classList.toggle("on", paused); }
 
 $("bRestart").addEventListener("click", restart);
-$("bPause").addEventListener("click", () => { paused = !paused; syncPause(); });
+function togglePlayback(){
+  if (S && S.done) return restart();
+  paused = !paused;
+  syncPause();
+}
+$("bPause").addEventListener("click", togglePlayback);
 document.querySelectorAll(".ctrl button[data-sp]").forEach(btn => {
   btn.addEventListener("click", () => {
     speed = +btn.dataset.sp;
@@ -834,10 +959,10 @@ document.querySelectorAll(".ctrl button[data-sp]").forEach(btn => {
   });
 });
 window.addEventListener("keydown", e => {
-  if (e.code === "Space"){ e.preventDefault(); paused = !paused; syncPause(); }
+  if (e.code === "Space" && e.target.tagName !== "BUTTON"){ e.preventDefault(); togglePlayback(); }
   if (e.key === "r" || e.key === "R") restart();
 });
-canvas.addEventListener("click", () => { if (S && S.done) restart(); });
+canvas.addEventListener("click", () => { if (S && S.done && !dragged) restart(); dragged=false; });
 
 /* ------------------------------------------------------------------ boot */
 const DEMO = {
@@ -877,6 +1002,7 @@ requestAnimationFrame(function boot(now){
       S.zoom = S.impacted ? S.zoomTo : 1; if (S.zoomT0) S.zoomFrom = S.zoom;
     }
   }
+  if(reduced.matches && q.has("demo")){paused=true;syncPause();}
   requestAnimationFrame(frame);
 });
 })();

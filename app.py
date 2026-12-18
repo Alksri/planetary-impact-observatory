@@ -353,8 +353,38 @@ def generate_scene(forecast: dict) -> dict:
 class Handler(SimpleHTTPRequestHandler):
     server_version = "Impact/1.0"
 
+    def send_error(self, code, message=None, explain=None):
+        if code != 404 or self.command not in ("GET", "HEAD"):
+            return super().send_error(code, message, explain)
+        if self.path.startswith("/api/"):
+            return self._json(404, {"ok": False, "error": "Unknown endpoint"})
+        body = (STATIC_DIR / "404.html").read_bytes()
+        self.send_response(404)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def send_head(self):
+        if self.path.split("?")[0] in ("/404.html", "/static/404.html"):
+            return self.send_error(404)
+        return super().send_head()
+
+    def send_response(self, code, message=None):
+        self._status = code
+        super().send_response(code, message)
+
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        path = self.path.split("?")[0]
+        policy = "no-store"
+        if self._status < 400 and self.command in ("GET", "HEAD") and not path.startswith("/api/"):
+            policy = "no-cache"
+            if path.endswith((".jpg", ".webp", ".png", ".svg", ".mp4")):
+                policy = "public, max-age=86400"
+        self.send_header("Cache-Control", policy)
+        if self._status < 400 and path.endswith(".mp4"):
+            self.send_header("Accept-Ranges", "bytes")
         super().end_headers()
 
     def _json(self, code, obj):
@@ -363,7 +393,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def _read_json(self):
         try:
@@ -380,6 +411,38 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path.endswith(".mp4") and "Range" in self.headers and "If-Range" not in self.headers:
+            match = re.fullmatch(r"bytes=(\d{0,18})-(\d{0,18})", self.headers["Range"])
+            video = Path(self.translate_path(self.path))
+            if match and any(match.groups()) and video.is_file():
+                size = video.stat().st_size
+                first, last = match.groups()
+                start = int(first) if first else max(0, size - int(last))
+                end = min(int(last), size - 1) if first and last else size - 1
+                if start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                remaining = end - start + 1
+                self.send_response(206)
+                self.send_header("Content-Type", "video/mp4")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+                self.send_header("Content-Length", str(remaining))
+                self.end_headers()
+                try:
+                    with video.open("rb") as stream:
+                        stream.seek(start)
+                        while remaining:
+                            chunk = stream.read(min(remaining, 65536))
+                            if not chunk:
+                                break
+                            self.wfile.write(chunk)
+                            remaining -= len(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass  # Browser sought to another chapter.
+                return
         if path == "/api/status":
             force = "refresh=1" in self.path
             return self._json(200, engine_status(force=force))

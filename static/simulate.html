@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulator — IMPACT</title>
-<meta name="description" content="Build a planetary collision scenario, forecast the outcome with Gemini, and watch a live 2D impact replay.">
+<meta name="description" content="Build a planetary collision scenario, forecast the outcome with Gemini, and watch an interactive 3D impact replay.">
 <meta name="theme-color" content="#040912">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23040912'/%3E%3Cellipse cx='20' cy='21' rx='16' ry='5.5' transform='rotate(-22 20 21)' fill='none' stroke='%23e2b24a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23e2b24a'/%3E%3C/svg%3E">
+<link rel="icon" href="/assets/orbit.svg">
 <link rel="stylesheet" href="/styles.css">
 <style>
 .sim-hero{padding:38px 0 10px}
@@ -26,7 +26,7 @@ select,input[type=text]{width:100%;height:40px;padding:0 12px;border-radius:10px
 select{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer;font-family:var(--sans);font-weight:600;font-size:13.5px}
 select option{background:#0a1424;color:var(--ink)}
 select:hover,input[type=text]:hover{border-color:var(--line2)}
-select:focus-visible,input[type=text]:focus{border-color:rgba(226,178,74,.7);box-shadow:0 0 0 3px rgba(226,178,74,.14);background:rgba(8,16,30,.92)}
+select:focus-visible,input[type=text]:focus{border-color:rgba(255,128,72,.7);box-shadow:0 0 0 3px rgba(255,128,72,.14);background:rgba(8,16,30,.92)}
 input.bad{border-color:rgba(242,107,94,.75);box-shadow:0 0 0 3px rgba(242,107,94,.12)}
 .preset-note{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted);min-height:39px}
 fieldset{border:0;margin:0;padding:16px 0 4px;border-top:1px solid var(--line);min-width:0}
@@ -40,7 +40,7 @@ legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter
 .group-hint{margin:11px 0 0;font-size:11.5px;line-height:1.5;color:var(--dim)}
 .group-hint em{font-style:normal;color:var(--muted);font-family:var(--mono);font-size:11px}
 .form-error{margin-top:14px;padding:11px 13px;border-radius:10px;border:1px solid rgba(242,107,94,.35);background:rgba(242,107,94,.08);font-size:12.5px;line-height:1.5;color:#ffb3a9}
-.predict{position:relative;width:100%;height:52px;margin-top:16px;border:0;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:linear-gradient(180deg,#f3ca66,#d9a43c);color:#1b1305;font-weight:700;font-size:14.5px;letter-spacing:.005em;box-shadow:0 14px 34px -12px rgba(226,178,74,.6),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .18s var(--ease),filter .18s,box-shadow .18s}
+.predict{position:relative;width:100%;height:52px;margin-top:16px;border:0;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;background:linear-gradient(180deg,#f3ca66,#d9a43c);color:#1b1305;font-weight:700;font-size:14.5px;letter-spacing:.005em;box-shadow:0 14px 34px -12px rgba(255,128,72,.6),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .18s var(--ease),filter .18s,box-shadow .18s}
 .predict:hover{transform:translateY(-1px);filter:brightness(1.05)}
 .predict:disabled{cursor:progress;filter:saturate(.8) brightness(.94);transform:none}
 .predict .ic{font-family:var(--mono);font-size:16px;line-height:1;transition:transform .2s var(--ease)}
@@ -57,12 +57,11 @@ legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter
 .results{display:flex;flex-direction:column;gap:16px;min-width:0;scroll-margin-top:84px}
 .scene-card{position:relative;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:#040912;aspect-ratio:16/10;box-shadow:0 44px 90px -44px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.025)}
 .scene-card iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-.scene-overlay-badge{position:absolute;left:16px;bottom:16px;z-index:2;padding:9px 12px;border-radius:10px;background:rgba(6,12,22,.68);border:1px solid rgba(160,190,230,.14);backdrop-filter:blur(8px);font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
 .scene-veil{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(4,9,18,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;text-align:center;padding:20px}
 .results.is-loading .scene-veil{opacity:1}
 .scene-veil span{font:600 10.5px/1.5 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);max-width:82%}
 .orbit-spin{position:relative;width:60px;height:60px;border-radius:50%;border:1px solid rgba(160,190,230,.18);flex:none}
-.orbit-spin::before{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#e2b24a 50%,#a8641c);box-shadow:0 0 24px rgba(226,178,74,.6)}
+.orbit-spin::before{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,#e2b24a 50%,#a8641c);box-shadow:0 0 24px rgba(255,128,72,.6)}
 .orbit-spin i{position:absolute;inset:-5px;animation:spin 1.5s linear infinite}
 .orbit-spin i::after{content:"";position:absolute;top:-3px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#dff0ff,#6ea8e0 60%,#274b78);box-shadow:0 0 10px rgba(120,180,255,.8)}
 .card{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.78),rgba(8,16,30,.78));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 60px -36px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.035)}
@@ -71,13 +70,6 @@ legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter
 .empty{padding:28px 28px 26px}
 .empty h2{margin:10px 0 0;font-size:clamp(22px,2.2vw,28px);font-weight:650;letter-spacing:-.02em}
 .empty p{margin:12px 0 0;font-size:14px;line-height:1.72;color:var(--muted);max-width:68ch}
-.empty-steps{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 22px}
-.empty-steps span{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(5,11,22,.5);font:600 9.5px/1 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--ink2)}
-.empty-steps b{color:var(--gold);font-weight:700}
-.btn-ghost{display:inline-flex;align-items:center;gap:9px;height:42px;padding:0 18px;border-radius:11px;border:1px solid rgba(226,178,74,.42);background:rgba(226,178,74,.07);color:var(--gold2);font-weight:650;font-size:13.5px;cursor:pointer;transition:.2s var(--ease)}
-.btn-ghost:hover{background:rgba(226,178,74,.14);border-color:rgba(226,178,74,.7);transform:translateY(-1px)}
-.btn-ghost span{font-family:var(--mono);transition:transform .2s var(--ease)}
-.btn-ghost:hover span{transform:translateX(3px)}
 .results.is-loading .empty{opacity:.35;pointer-events:none}
 .verdict{padding:22px 24px 22px;overflow:hidden;border-color:color-mix(in srgb,var(--rc) 28%,var(--line))}
 .verdict::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--rc),transparent);opacity:.9;z-index:1}
@@ -90,14 +82,14 @@ legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter
 .chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(6,12,24,.5);font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;cursor:default}
 .chip.ok{color:#9fe3ad;border-color:rgba(123,216,143,.3)}
 .chip.bad{color:#ff9a8f;border-color:rgba(242,107,94,.36)}
-.chip.gemini{color:var(--gold2);border-color:rgba(226,178,74,.34);background:rgba(226,178,74,.06)}
-.chip.offline{color:var(--gold2);border-color:rgba(226,178,74,.28);background:rgba(226,178,74,.05)}
+.chip.gemini{color:var(--gold2);border-color:rgba(255,128,72,.34);background:rgba(255,128,72,.06)}
+.chip.offline{color:var(--gold2);border-color:rgba(255,128,72,.28);background:rgba(255,128,72,.05)}
 .chip.conf-high{color:#9fe3ad;border-color:rgba(123,216,143,.28)}
-.chip.conf-medium{color:#f0cf86;border-color:rgba(226,178,74,.3)}
+.chip.conf-medium{color:#f0cf86;border-color:rgba(255,128,72,.3)}
 .chip.conf-low{color:#ff9a8f;border-color:rgba(242,107,94,.32)}
 .verdict h2{margin:16px 0 0;font-size:clamp(22px,2.3vw,30px);font-weight:650;letter-spacing:-.022em;line-height:1.15;color:#f5f8fc}
 .v-what{margin:10px 0 0;font-size:14.5px;line-height:1.64;color:var(--ink2);max-width:76ch}
-.v-flip{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(226,178,74,.18);background:linear-gradient(90deg,rgba(226,178,74,.085),rgba(226,178,74,.015));font-size:13.5px;line-height:1.55;color:var(--ink2)}
+.v-flip{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,128,72,.18);background:linear-gradient(90deg,rgba(255,128,72,.085),rgba(255,128,72,.015));font-size:13.5px;line-height:1.55;color:var(--ink2)}
 .v-flip .k{flex:none;font:700 9.5px/1.65 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .tile{position:relative;padding:15px 15px 15px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(13,24,43,.76),rgba(8,15,28,.76));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:hidden;transition:border-color .25s,transform .25s var(--ease);--mc:var(--gold)}
@@ -134,7 +126,7 @@ legend .tag{margin-left:auto;font:500 10px/1 var(--mono);color:var(--dim);letter
 .note{margin-top:14px;padding:13px 15px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(5,11,22,.42)}
 .note .k{display:block;font:700 9.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
 .note p{margin:0;font-size:13.5px;line-height:1.62;color:var(--ink2)}
-.note.warn{border-color:rgba(226,178,74,.26);background:rgba(226,178,74,.05)}
+.note.warn{border-color:rgba(255,128,72,.26);background:rgba(255,128,72,.05)}
 .note ul{margin:0;padding-left:17px;display:grid;gap:6px;font-size:13px;line-height:1.58;color:var(--ink2)}
 .note li::marker{color:var(--gold)}
 .log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font:500 12px/1.55 var(--mono);color:var(--muted)}
@@ -156,42 +148,39 @@ details.more[open] summary::before{transform:rotate(45deg)}
 @media (max-width:900px){.workspace{grid-template-columns:1fr}.panel{position:static}}
 @media (max-width:680px){.scene-card{aspect-ratio:4/3}.tiles{grid-template-columns:1fr}.spec{grid-template-columns:1fr}.frow{grid-template-columns:1fr;gap:2px}.v-flip,.brief-unc{flex-direction:column;gap:4px}}
 </style>
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/appearance.css">
+<script src="/appearance.js"></script>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div class="bg-neb" aria-hidden="true"></div>
 <div class="page">
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="/index.html" aria-label="IMPACT home">
-      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><radialGradient id="plg" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff4d2"/><stop offset=".42" stop-color="#e2b24a"/><stop offset="1" stop-color="#7c4d14"/></radialGradient></defs><ellipse cx="20" cy="20.5" rx="17.5" ry="5.6" transform="rotate(-22 20 20.5)" stroke="#e2b24a" stroke-opacity=".45" stroke-width="1.5"/><circle cx="20" cy="20" r="9.6" fill="url(#plg)"/><path d="M2.9 25.9c5.2 3 12.6 2.8 19.4.3" stroke="#f0c766" stroke-width="1.9" stroke-linecap="round"/><circle cx="33.6" cy="9.2" r="1.5" fill="#9fd0ec"/></svg>
-      <span class="brand-name">IMPACT</span><span class="brand-sub">Planetary Collision Observatory</span>
-    </a>
+    <a class="brand" href="/" aria-label="IMPACT home"><img src="/assets/orbit.svg" width="42" height="40" alt="">IMPACT</a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a class="nav-link" data-page="index.html" href="/">Home</a>
+      <a class="nav-link" data-page="galaxy.html" href="/galaxy.html">Our Solar System</a>
+      <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+      <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+      <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+    </nav>
     <div class="nav-right">
-      <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a class="nav-link" data-page="index.html" href="/index.html">Home</a>
-        <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
-        <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
-        <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
-      </nav>
-      <span class="engine-pill" id="enginePill" title="Checking engine…"><i></i><span id="enginePillText">Checking…</span><b id="enginePillModel"></b></span>
-      <a class="nav-cta" href="/simulate.html"><span class="lbl">Simulator</span> <span class="arr">→</span></a>
-      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <a class="engine-pill" id="enginePill" href="/about.html#engines"><i></i><span id="enginePillText">Checking engine</span><b id="enginePillModel" hidden></b></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="sim-hero">
-    <p class="eyebrow">Collision simulator</p>
-    <h1>Build the impact. <span class="gold-text">Watch the outcome.</span></h1>
-    <p class="lead">Choose a real preset or define your own two-body encounter. IMPACT forecasts the regime, validates the numbers, and replays the collision in a deterministic planet animation.</p>
+    <h1>Collision simulator</h1>
+    <p class="lead">Choose an encounter or adjust the values, then run the simulation.</p>
   </section>
 
   <section class="workspace" id="workspace" aria-label="Impact workbench">
     <aside class="panel" id="formPanel" aria-labelledby="builderTitle">
       <div class="panel-head">
-        <div><p class="eyebrow-sm">Encounter builder</p><h2 id="builderTitle">Set the collision</h2></div>
+        <div><h2 id="builderTitle">Impact settings</h2></div>
         <button type="button" class="ghost-btn" id="resetBtn" title="Restore the selected preset's values">Reset</button>
       </div>
       <form id="impactForm" novalidate autocomplete="off">
@@ -207,18 +196,9 @@ details.more[open] summary::before{transform:rotate(45deg)}
           </div>
           <p class="preset-note" id="presetNote"></p>
         </div>
-        <fieldset>
-          <legend><span class="idx">01</span>Bodies<span class="tag">who hits what</span></legend>
-          <div class="grid2">
-            <div class="field"><label for="f_m1_kg">Impactor mass <span class="unit">kg</span></label><input id="f_m1_kg" name="m1_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
-            <div class="field"><label for="f_r1_km">Impactor radius <span class="unit">km</span></label><input id="f_r1_km" name="r1_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
-            <div class="field"><label for="f_m2_kg">Target mass <span class="unit">kg</span></label><input id="f_m2_kg" name="m2_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
-            <div class="field"><label for="f_r2_km">Target radius <span class="unit">km</span></label><input id="f_r2_km" name="r2_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
-          </div>
-          <p class="group-hint">Earth is 5.97 × 10²⁴ kg with a 6,371 km radius. Scientific notation like <em>6.4e23</em> is fine.</p>
-        </fieldset>
-        <fieldset>
-          <legend><span class="idx">02</span>Encounter<span class="tag">how they meet</span></legend>
+        <details class="parameters" open>
+          <summary>Speed, angle and spin</summary>
+          <fieldset aria-label="Speed, angle and spin">
           <div class="grid3">
             <div class="field"><label for="f_v_kms">Speed <span class="unit">km/s</span></label><input id="f_v_kms" name="v_kms" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
             <div class="field"><label for="f_angle_deg">Angle <span class="unit">deg</span></label><input id="f_angle_deg" name="angle_deg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
@@ -230,8 +210,22 @@ details.more[open] summary::before{transform:rotate(45deg)}
           </div>
           <p class="group-hint">Angle 90° is head-on. <em>b = 0</em> is dead centre, <em>b = 1</em> just grazes the limb.</p>
         </fieldset>
-        <fieldset>
-          <legend><span class="idx">03</span>Materials<span class="tag">what they are made of</span></legend>
+        </details>
+        <details class="parameters">
+          <summary>Mass and radius</summary>
+          <fieldset aria-label="Mass and radius">
+          <div class="grid2">
+            <div class="field"><label for="f_m1_kg">Impactor mass <span class="unit">kg</span></label><input id="f_m1_kg" name="m1_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_r1_km">Impactor radius <span class="unit">km</span></label><input id="f_r1_km" name="r1_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_m2_kg">Target mass <span class="unit">kg</span></label><input id="f_m2_kg" name="m2_kg" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+            <div class="field"><label for="f_r2_km">Target radius <span class="unit">km</span></label><input id="f_r2_km" name="r2_km" type="text" inputmode="decimal" spellcheck="false" autocomplete="off"></div>
+          </div>
+          <p class="group-hint">Earth is 5.97 × 10²⁴ kg with a 6,371 km radius. Scientific notation like <em>6.4e23</em> is fine.</p>
+        </fieldset>
+        </details>
+        <details class="parameters">
+          <summary>Composition and strength</summary>
+          <fieldset aria-label="Composition and strength">
           <div class="grid2">
             <div class="field"><label for="f_comp1">Impactor makeup</label><div class="select-wrap"><select id="f_comp1" name="comp1"><option value="rock">Rock</option><option value="ice">Ice</option><option value="iron">Iron</option></select></div></div>
             <div class="field"><label for="f_comp2">Target makeup</label><div class="select-wrap"><select id="f_comp2" name="comp2"><option value="rock">Rock</option><option value="ice">Ice</option><option value="iron">Iron</option></select></div></div>
@@ -240,28 +234,26 @@ details.more[open] summary::before{transform:rotate(45deg)}
           </div>
           <p class="group-hint">Strength sets the disruption threshold <em>Q*_D</em>: intact ×30, fractured ×5, rubble ×1.</p>
         </fieldset>
+        </details>
         <div class="form-error" id="formError" role="alert" hidden></div>
-        <button type="submit" class="predict" id="predictBtn"><span class="spin" aria-hidden="true"></span><span class="label" id="predictLabel">Predict the outcome</span><span class="ic" aria-hidden="true">→</span></button>
+        <button type="submit" class="predict" id="predictBtn"><span class="spin" aria-hidden="true"></span><span class="label" id="predictLabel">Run simulation</span><span class="ic" aria-hidden="true">→</span></button>
         <p class="engine-note" id="engineNote"><i></i><span>Checking which engine is available…</span></p>
         <p class="progress-note" id="progressNote" role="status" aria-live="polite" hidden><i></i><span id="progressText"></span></p>
       </form>
     </aside>
 
     <div class="results" id="results" aria-busy="false">
+      <div class="replay-header"><h2 id="replayLabel">Example replay</h2><span id="replayContext">Accretion</span></div>
       <div class="scene-card">
-        <iframe id="scene" src="/scene.html?demo=ACCRETION&t=2.2" title="Animated 2D replay of the predicted collision" loading="eager"></iframe>
-        <div class="scene-overlay-badge">Live collision replay</div>
+        <iframe id="scene" src="/scene.html?demo=ACCRETION" title="Interactive 3D collision replay with a 2D fallback" loading="eager"></iframe>
+
         <div class="scene-veil" id="sceneVeil" aria-hidden="true"><div class="orbit-spin"><i></i></div><span id="veilText">Computing forecast…</span></div>
       </div>
 
       <article class="card empty" id="empty">
-        <p class="eyebrow-sm">Ready when you are</p>
-        <h2>Start with a famous collision</h2>
-        <p>Pick a preset on the left and press <b>Predict the outcome</b>. Theia is the Mars-sized protoplanet that may have struck the young Earth and formed the Moon. You will get a verdict, diagnostics, a briefing and a replay.</p>
-        <div class="empty-steps" aria-label="What happens when you predict">
-          <span><b>01</b>Analyst writes JSON</span><span><b>02</b>Validator checks</span><span><b>03</b>Referee recomputes</span><span><b>04</b>Briefing &amp; replay</span>
-        </div>
-        <button type="button" class="btn-ghost" id="runTheia">Run the Theia benchmark <span aria-hidden="true">→</span></button>
+        <h2>What survives the impact?</h2>
+        <p>Run a simulation to see the predicted outcome, the mass of the largest surviving body and how close the collision comes to breaking the target apart.</p>
+        <a class="textlink" href="/atlas.html">Explore all seven outcomes →</a>
       </article>
 
       <article class="card verdict reveal" id="verdict" style="--d:.02s" hidden>
@@ -308,8 +300,8 @@ details.more[open] summary::before{transform:rotate(45deg)}
 </main>
 
 <footer class="foot">
-  <div><div class="foot-brand">IMPACT</div><p><b>Planetary Collision Observatory.</b> Educational prototype. Not a substitute for full N-body/SPH simulation.</p></div>
-  <div class="foot-r"><div class="foot-links"><a href="/index.html">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></div><div class="foot-note">Gemini API · Python stdlib · Canvas 2D</div></div>
+  <div><div class="foot-brand">IMPACT</div><p>Planetary Collision Observatory · Educational estimates only</p></div>
+  <nav class="foot-links" aria-label="Footer"><a href="/">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></nav>
 </footer>
 </div>
 <script src="/site.js"></script>
@@ -362,25 +354,39 @@ function readForm(){
 }
 let engineInfo = null, loading = false, sceneReady = false, pendingForecast = null, msgTimer = null;
 const MSG = { gemini: ["Consulting the analyst…", "Asking for strict JSON…", "Validator checking ratios…", "Referee recomputing the numbers…", "Interpreter writing the briefing…"], offline: ["Evaluating escape speed and impact energy…", "Classifying against the disruption threshold…", "Checking regime boundaries…", "Writing the briefing…"] };
-function setEngineUI(st){ engineInfo = st || {engine:"offline", detail:"Status unknown"}; const note = $("engineNote"); if (engineInfo.engine === "gemini"){ note.innerHTML = "<i></i><span><b>Gemini live.</b> The analyst writes each forecast and a referee model re-checks the numbers before you see them.</span>"; note.title = "Gemini API · " + (engineInfo.detail||""); } else { note.innerHTML = "<i></i><span><b>Offline analytic engine.</b> Gemini is not active right now, so forecasts are computed locally with the same decision tree — no model call.</span>"; note.title = engineInfo.detail || ""; } }
+function setEngineUI(st){ engineInfo = st || {engine:"offline", detail:"Status unknown"}; const note = $("engineNote"); if (engineInfo.engine === "gemini"){ note.innerHTML = "<i></i><span><b>Gemini live.</b> A second model checks the forecast for inconsistencies.</span>"; note.title = "Gemini API · " + (engineInfo.detail||""); } else { note.innerHTML = "<i></i><span><b>Offline analytic engine.</b> Forecasts use local calculations while Gemini is unavailable.</span>"; note.title = engineInfo.detail || ""; } }
 async function loadStatus(){ try { const r = await fetch("/api/status"); const s = await r.json(); setEngineUI(s); if (window.__engineStatus){} } catch(e){ setEngineUI({engine:"offline", detail:String(e)}); } }
 function sendForecast(fc){ const f = $("scene"); if (!f.contentWindow) return; if (!sceneReady){ pendingForecast = fc; return; } f.contentWindow.postMessage({ type:"forecast", forecast: fc }, "*"); }
 $("scene").addEventListener("load", () => { sceneReady = true; if (pendingForecast){ const p = pendingForecast; pendingForecast = null; $("scene").contentWindow.postMessage({ type:"forecast", forecast: p }, "*"); } });
-function setLoading(on){ loading = on; const res = $("results"), btn = $("predictBtn"); res.classList.toggle("is-loading", on); res.setAttribute("aria-busy", on ? "true" : "false"); btn.disabled = on; btn.classList.toggle("loading", on); $("predictLabel").textContent = on ? "Forecasting…" : "Predict the outcome"; $("engineNote").hidden = on; $("progressNote").hidden = !on; clearInterval(msgTimer); if (on){ const msgs = MSG[(engineInfo && engineInfo.engine === "gemini") ? "gemini" : "offline"]; let i = 0; const set = t => { $("progressText").textContent = t; $("veilText").textContent = t; }; set(msgs[0]); msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); set(msgs[i]); }, 1500); } }
+function setLoading(on){ loading = on;
+  $("resetBtn").disabled = on;
+  document.querySelectorAll("#impactForm input, #impactForm select").forEach(field => field.disabled = on);
+  const res = $("results"), btn = $("predictBtn"); res.classList.toggle("is-loading", on); res.setAttribute("aria-busy", on ? "true" : "false"); btn.disabled = on; btn.classList.toggle("loading", on); $("predictLabel").textContent = on ? "Forecasting…" : "Run simulation"; $("engineNote").hidden = on; $("progressNote").hidden = !on; clearInterval(msgTimer); if (on){ const msgs = MSG[(engineInfo && engineInfo.engine === "gemini") ? "gemini" : "offline"]; let i = 0; const set = t => { $("progressText").textContent = t; $("veilText").textContent = t; }; set(msgs[0]); msgTimer = setInterval(() => { i = Math.min(i + 1, msgs.length - 1); set(msgs[i]); }, 1500); } }
 async function predict(presetKey){
-  if (loading) return; if (presetKey) applyPreset(presetKey); hideError(); const parsed = readForm(); if (parsed.errs.length){ showError(parsed.errs[0]); return; } setLoading(true);
+  if (loading) return; if (presetKey) applyPreset(presetKey); hideError(); const parsed = readForm(); if (parsed.errs.length){
+    showError(parsed.errs[0]);
+    const invalid = document.querySelector("#impactForm .bad");
+    if (invalid){
+      invalid.closest("details").open = true;
+      invalid.focus();
+    }
+    return;
+  } setLoading(true);
   try {
     const res = await fetch("/predict", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(parsed.payload) });
     let data = null; try { data = await res.json(); } catch(e){ data = null; }
     if (!data) throw new Error("The server replied with status " + res.status + " but not with JSON.");
     if (!res.ok || !data.ok){ const msg = Array.isArray(data.error) ? data.error.join(" ") : (data.error || ("Request failed (" + res.status + ")")); throw new Error(msg); }
-    setLoading(false); renderResult(data, parsed.payload); if (window.innerWidth < 900) $("results").scrollIntoView({ behavior:"smooth", block:"start" });
+    setLoading(false); renderResult(data, parsed.payload); if (window.innerWidth <= 900 || $("results").getBoundingClientRect().top < 0)
+      $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block:"start" });
   } catch(err){ setLoading(false); showError(err && err.message ? err.message : "Something went wrong while forecasting."); }
 }
 function setText(id, t){ $(id).textContent = t == null ? "" : String(t); }
 function setMeter(fillId, markId, fracPos){ const p = (clamp(fracPos, 0, 1) * 100).toFixed(1) + "%"; $(fillId).style.width = p; $(markId).style.left = p; }
 let lastBriefing = "";
 function renderResult(data, sent){
+  $("replayLabel").textContent = "Collision replay";
+  $("replayContext").textContent = sent.v_kms + " km/s · " + sent.angle_deg + "°";
   const f = data.forecast || {}, d = f.diagnostics || {}, sc = f.scene || {}, n = f.narrative || {}, inp = data.inputs || sent || {};
   const regime = REGIME_COLOR[f.regime] ? f.regime : "ACCRETION";
   const results = $("results"); results.style.setProperty("--rc", REGIME_COLOR[regime]);
@@ -415,13 +421,16 @@ $("copyBtn").addEventListener("click", async () => { const btn=$("copyBtn"); let
 $("impactForm").addEventListener("submit", e => { e.preventDefault(); predict(); });
 $("preset").addEventListener("change", e => applyPreset(e.target.value));
 $("resetBtn").addEventListener("click", () => applyPreset($("preset").value));
-$("runTheia").addEventListener("click", () => predict("theia"));
+function markEdited(){
+  if (!$("empty").hidden) $("replayLabel").textContent = "Previous result · Run again to update";
+}
+$("impactForm").addEventListener("input", markEdited);
+$("resetBtn").addEventListener("click", markEdited);
 applyPreset("theia");
 (async function boot(){
   const qs = new URLSearchParams(location.search);
   const pk = qs.get("preset"); if (pk && PRESETS[pk]) applyPreset(pk);
   await loadStatus();
-  setEngineUI(window.__engineStatus || {engine:"offline", detail:""});
   if (qs.get("run") === "1" || qs.get("run") === "true") predict();
 })();
 })();

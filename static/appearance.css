@@ -1,0 +1,185 @@
+/* Shared themes. Photography and replay canvases keep their own lighting. */
+:root[data-theme=light] {
+  color-scheme:light;
+  --bg:#f5f7fb;--bg2:#edf2f8;--panel:#fff;--ink:#142237;--ink2:#34465c;
+  --muted:#526279;--dim:#586a80;--line:#d6dfe9;--line2:#b9c7d6;
+  --gold:#b53e0b;--gold2:#a93b09;--cyan:#116882;--green:#167047;
+  --red:#b92f22;--rose:#b81d48;--violet:#5a4a9a;--orange:#974613;
+}
+#theme-switch {
+  display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;padding:0;
+  border:1px solid var(--line2);color:var(--ink2);background:var(--bg2);cursor:pointer;
+}
+#theme-switch svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#theme-switch:hover{color:var(--gold);border-color:currentColor}
+[data-theme=dark] .moon-icon,[data-theme=light] .sun-icon{display:none}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+[data-theme=light] .nav{background:#fffffff9}
+[data-theme=light] .nav-link{color:var(--muted)}
+[data-theme=light] .nav-link:is(.active,:hover){color:var(--ink)}
+[data-theme=light] :is(.btn-primary,.predict,#play-time){background:#ff8752;color:#241108}
+[data-theme=light] :is(.btn-primary,.predict):hover{background:#ffa072}
+[data-theme=light] .btn-secondary{background:white;border-color:var(--line2);color:var(--ink)}
+[data-theme=light] .hero,[data-theme=light] .scene-veil{color:#fff;--gold:#ff935e;--ink:#fff;--ink2:#d8e0ec;--muted:#c3cede}
+[data-theme=light] #solar-system{background:#edf3fa}
+[data-theme=light] #solar-system .body-name{color:#182e46;text-shadow:0 0 3px white,0 0 6px white,0 1px 2px white;font-weight:600}
+[data-theme=light] #solar-system .body-name:is(:hover,:focus){color:var(--gold)}
+[data-theme=light] :is(#fold-panel,.map-tools button,#destination,#time-rate,.timeline,#planet-tour),
+[data-theme=light] #encounter-menu .encounter,[data-theme=light] #map-panel #planet-info {
+  background:#ffffffed;color:var(--ink);border-color:#c6d2df;box-shadow:0 4px 14px #2445690a
+}
+[data-theme=light] #encounter-menu .encounter:hover{border-color:var(--gold)}
+[data-theme=light] :is(#map-hint,.map-caption,.info span,.encounter svg){color:#425973;text-shadow:none}
+[data-theme=light] #time-rate{background:var(--bg2);box-shadow:none}
+[data-theme=light] :is(select,select option,input[type=text]){background:#f8fafd;color:var(--ink);border-color:var(--line2)}
+[data-theme=light] :is(select,input[type=text]):focus{border-color:var(--gold)}
+[data-theme=light] :is(.rule-box,.note,.chip,.meter){background:var(--bg2)}
+[data-theme=light] :is(.rule-box .rule,.tile-val,.verdict h2,.brief-text){color:var(--ink)}
+[data-theme=light] :is(.rc-name,.rc-num){color:color-mix(in srgb,var(--c) 49%,#071221)}
+[data-theme=light] .badge{color:color-mix(in srgb,var(--rc) 48%,#071221)}
+[data-theme=light] :is(.chip.ok,.chip.conf-high,.log li.ok){color:var(--green)}
+[data-theme=light] :is(.chip.bad,.chip.conf-low,.form-error,input.bad){color:var(--red);border-color:var(--red)}
+[data-theme=light] .meter .notch{background:var(--ink2)}
+[data-theme=light] .chip.conf-medium{color:var(--orange)}
+[data-theme=light] .chapters button[aria-current],[data-theme=light] .chapters button[aria-current] span{background:#fff0e9}
+#planet-tour{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;height:40px;padding:0 14px;border:1px solid var(--line2);background:#10151dee;color:var(--ink);border-radius:8px;font-size:14px}
+#solar-system #planet-tour svg{width:17px;height:17px;color:var(--gold)}
+#solar-system #planet-tour[aria-pressed=true]{border-color:var(--gold)}
+.impact-diagram{display:block;position:relative;width:100%;margin:16px 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer}
+.impact-diagram canvas{display:block;width:100%;height:auto}
+.impact-diagram span{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--panel);border:1px solid var(--line2);color:var(--ink);font:16px/1 var(--sans)}
+.impact-diagram:hover span{border-color:var(--gold);color:var(--gold)}
+[data-theme=light] .tile-sym{color:var(--muted)}
+[data-theme=light] #encounter-menu .thumbnail{mask-image:linear-gradient(90deg,#000 55%,transparent 90%)}
+@media(max-width:1120px){.nav-in{gap:14px}.nav-right{gap:8px}#map-hint{display:none}}
+@media(max-width:760px){
+ .locator,.folded .locator{gap:6px;left:12px}
+ #destination{padding-inline:7px;max-width:130px}
+ #planet-tour{width:40px;padding:0;justify-content:center}
+ #planet-tour span{display:none}
+ .map-tools{right:12px}
+}
+@media(max-width:415px){.nav-right .engine-pill{display:none}}
+@media(min-width:390px) and (max-width:760px){
+ #planet-tour{width:auto;padding:0 7px;font-size:12px;gap:3px}
+ #planet-tour span{display:inline}
+ #solar-system #planet-tour svg{width:14px}
+}
+@media(max-width:355px){#destination{max-width:102px}.map-tools button{width:30px}.map-tools{gap:3px}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lift-in{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+ @keyframes drift-in{from{opacity:0;translate:-24px 0}to{opacity:1;translate:0 0}}
+ @keyframes extend{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ .nav-link.active:after{animation:extend .52s var(--ease)}
+ .nav-links.open,.parameters[open] fieldset,dialog[open],.sim-hero,.atlas-hero,.about-hero{animation:lift-in .42s var(--ease)}
+ .parameters summary:after,.burger span,#theme-switch svg,.brand img,#fold-panel svg{transition:transform .4s var(--ease)}
+ #theme-switch:hover svg{transform:rotate(40deg)}
+ .brand:hover img{transform:rotate(-22deg) scale(1.12)}
+ .locator,.timeline,#world>*{animation:lift-in .65s var(--ease) backwards}
+ #world h2{animation-delay:60ms}#world p:last-of-type{animation-delay:120ms}#world dl{animation-delay:180ms}
+ #encounter-menu .encounter{animation:drift-in .6s var(--ease) backwards;transition:translate .32s var(--ease),border-color .24s}
+ #encounter-menu .encounter:nth-child(2){animation-delay:90ms}
+ #encounter-menu .encounter:nth-child(3){animation-delay:180ms}
+ #encounter-menu .encounter:nth-child(4){animation-delay:270ms}
+ .encounter svg,.btn span,.btn svg{transition:translate .35s var(--ease)}
+ .btn:hover :is(span,svg){translate:4px 0}
+ .encounter:hover svg{translate:2px -2px}
+ #solar-system button:not(.body-name),.btn,.regimes a,.scale-seg,.predict,.chapters button{transition:scale .22s var(--ease),background-color .2s,border-color .2s,color .2s}
+ @media(hover:hover){
+  #encounter-menu .encounter:hover{translate:3px 0}
+  .map-tools button:hover,.browse button:hover,#play-time:hover{scale:1.09}
+  .btn:hover,.regimes a:hover,.scale-seg:hover,.predict:hover{scale:1.025}
+ }
+ #solar-system button:not(.body-name):active,.btn:active,.predict:active,.scale-seg:active{scale:.95}
+ .results.ready .meter .fill{transform-origin:left;animation:extend 1.2s .25s var(--ease) backwards}
+}
+
+
+:root[data-theme=dark]{--bg:#050911;--panel:#0e1623;--bg2:#0a111d;--line:#202d3f;--line2:#34445b;--gold:#ff9459;--gold2:#ffc282}
+[data-theme=dark] .nav{background:#050911fc}
+.brand img{width:48px;height:44px;object-fit:contain}
+.brand{position:relative}
+.brand:after{content:"";position:absolute;left:0;top:0;width:48px;height:100%;background:radial-gradient(circle,#fff3b7 1.6px,#ff993d 2.3px,transparent 3px) no-repeat 100% 50% / 7px 7px;transform:rotate(-27deg);pointer-events:none}
+.nav-link.active:after{background:linear-gradient(90deg,#7cbcfb,#ff965e)}
+@media(max-width:600px){.brand img,.brand:after{width:34px;height:34px}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes satellite{
+  0%,100%{background-position:100% 50%}
+  25%{background-position:50% 71%}
+  50%{background-position:0 50%}
+  75%{background-position:50% 29%}
+ }
+ .brand:after{animation:satellite 5s linear infinite}
+ body:has(.hero.paused) .brand:after{animation-play-state:paused}
+}
+@media(forced-colors:none){
+ .brand,.guide h2,.sim-hero h1,.about-hero h1,.atlas-hero h1{
+   background:linear-gradient(110deg,var(--ink) 20%,#9dcfff 65%,#ffc080);background-clip:text;color:transparent;width:fit-content
+ }
+ [data-theme=light] :is(.brand,.guide h2,.sim-hero h1,.about-hero h1,.atlas-hero h1){background-image:linear-gradient(110deg,#102238,#235883 58%,#ad4213)}
+}
+
+
+/* The five navigation worlds share one small vector strip. */
+.nav-link{gap:8px}
+.nav-link:before{
+ content:"";width:23px;height:23px;flex:none;
+ background:url("/assets/menu-planets.svg") var(--world,0%) center / 500% 100% no-repeat;
+}
+.nav-link[data-page="galaxy.html"]{--world:25%}
+.nav-link[data-page="simulate.html"]{--world:50%}
+.nav-link[data-page="atlas.html"]{--world:75%}
+.nav-link[data-page="about.html"]{--world:100%}
+.nav-link[data-page="galaxy.html"]:before{scale:1.23;margin-inline:3px}
+[data-theme=dark] body{
+ background:radial-gradient(ellipse at 6% 30%,#17274c75,transparent 54%),
+ radial-gradient(ellipse at 96% 78%,#331e505e,transparent 55%),#050812;
+ background-attachment:fixed;
+}
+[data-theme=dark] .nav,[data-theme=dark] .nav-links.open{
+ background:linear-gradient(112deg,#080e20,#101c37 31%,#10142b 58%,#19142f 85%,#090e20);
+ border-bottom-color:#303556
+}
+[data-theme=dark] .nav-link{color:#bdc9df}
+[data-theme=dark] .nav-link:is(.active,:hover,:focus-visible){color:#fff}
+[data-theme=dark] .nav-link.active:after{background:linear-gradient(90deg,#65baff,#b7a6ff,#ffae77)}
+[data-theme=dark] :is(.engine-pill,#theme-switch){background:#080e207a;border-color:#405070}
+[data-theme=dark] :is(.card,.panel,.regime-card,.step,.info-card,.scale-band,.flow,.tile){
+ background:linear-gradient(132deg,#111e34,#101729 56%,#16162c);border-color:#283450
+}
+[data-theme=dark] .hero{background:linear-gradient(135deg,#0d1834,#100f26 47%,#050913)}
+@media(min-width:701px){
+ [data-theme=dark] .hero:before{width:100%;background:linear-gradient(90deg,#080f23 0%,#10152d 26%,#0b1126e6 34%,#090f24ab 45%,#070c1c19 67%,transparent 82%),linear-gradient(0deg,#050917d9,transparent 23%)}
+}
+@media(min-width:901px) and (max-width:1440px){
+ .nav-in{width:95%;grid-template-columns:auto 1fr auto;gap:12px}
+ .nav-links{justify-content:center;gap:clamp(14px,1.65vw,24px)}
+ .nav-link{gap:6px}
+}
+@media(min-width:901px) and (max-width:1160px){
+ .nav-in .nav-link{font-size:13px;gap:4px}
+ .nav-link:before{height:19px;width:19px}
+ .nav-links{gap:12px}
+ .nav-in .brand{font-size:17px;gap:5px}
+ .nav-right{gap:6px}
+ .nav-right .engine-pill{padding:6px;font-size:12px;gap:5px}
+}
+@media(min-width:901px) and (max-width:1000px){
+ .engine-pill span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .nav-right .engine-pill{padding:12px}
+}
+@media(max-width:900px){
+ .nav-links.open .nav-link{gap:14px;height:54px}
+ .nav-link.active:after{display:block;width:6px;height:6px;border-radius:50%;left:auto;right:6px;bottom:calc(50% - 3px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nav-link:before{transition:transform .45s var(--ease),filter .4s}
+ .nav-link:is(:hover,:focus-visible):before{transform:translateY(-2px) rotate(-24deg) scale(1.18);filter:drop-shadow(0 3px 5px #82aaff66)}
+ .nav-link.active:before{filter:drop-shadow(0 0 5px #81b7ff55)}
+}
+@media(hover:hover) and (pointer:fine) and (forced-colors:none){
+ body{--pilot:url("/assets/astronaut.svg") 1 1;cursor:var(--pilot),auto}
+ body a[href],body button:not(:disabled),body summary,#solar-system button:not(:disabled),#theme-switch,#motion{cursor:var(--pilot),pointer}
+ body input[type=text],body textarea,body [contenteditable=true]{cursor:text}
+ body button:disabled{cursor:not-allowed}
+}

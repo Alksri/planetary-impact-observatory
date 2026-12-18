@@ -2,311 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMPACT — Planetary Collision Observatory</title>
-<meta name="description" content="A cinematic planetary-collision observatory. Predict what happens when worlds collide — powered by Gemini, visualized in real time.">
-<meta name="theme-color" content="#040912">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23040912'/%3E%3Cellipse cx='20' cy='21' rx='16' ry='5.5' transform='rotate(-22 20 21)' fill='none' stroke='%23e2b24a' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='8' fill='%23e2b24a'/%3E%3C/svg%3E">
+<meta name="description" content="Simulate a planetary collision, compare seven possible outcomes and replay the impact.">
+<link rel="icon" href="/assets/orbit.svg">
+<link rel="preload" as="image" href="/media/planetfall.jpg">
 <link rel="stylesheet" href="/styles.css">
-<style>
-/* landing specific */
-.hero{min-height:calc(100vh - 72px);display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;padding:34px 0 30px;position:relative}
-.hero-copy{padding:10px 0;max-width:640px}
-.hero-copy .kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 14px;border-radius:999px;border:1px solid rgba(226,178,74,.28);background:rgba(226,178,74,.06);color:#f0d58a;font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:22px}
-.hero-copy .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold);animation:pulse 2.4s infinite}
-.hero-sub{margin:24px 0 0;font-size:18px;line-height:1.78;color:var(--ink2);max-width:560px}
-.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
-.hero-stats{display:flex;gap:28px 36px;flex-wrap:wrap;margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}
-.stat b{display:block;font:600 28px/1 var(--mono);color:var(--ink);letter-spacing:-.02em}
-.stat b em{font-style:normal;color:var(--gold);font-size:.7em;margin-left:2px}
-.stat span{display:block;margin-top:8px;font:600 9.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-
-/* planet hero */
-.hero-visual{position:relative;min-height:620px;display:flex;align-items:center;justify-content:center}
-.orbit-system{position:relative;width:min(620px,46vw);aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
-.orbit-system .glow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(226,160,70,.22),rgba(94,160,229,.10) 35%,rgba(0,0,0,0) 68%);filter:blur(10px);animation:breathe 6s ease-in-out infinite alternate}
-@keyframes breathe{from{transform:scale(.96);opacity:.85}to{transform:scale(1.05);opacity:1}}
-.planet-wrap{position:relative;width:54%;aspect-ratio:1/1;z-index:5;animation:floatY 7s ease-in-out infinite}
-@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.planet{position:absolute;inset:0;border-radius:50%;
-  background:
-    radial-gradient(120% 90% at 28% 24%, #fff3cf 0%, #f0c46a 12%, #d4893a 28%, #8a4a2a 48%, #3a2230 72%, #120c18 100%);
-  box-shadow: inset -28px -24px 60px rgba(0,0,0,.65), inset 18px 18px 40px rgba(255,230,170,.18), 0 0 0 1px rgba(255,210,120,.08), 0 0 90px rgba(226,150,70,.25), 0 30px 120px rgba(0,0,0,.55);
-  overflow:hidden}
-.planet::before{content:"";position:absolute;inset:-10%;border-radius:50%;
-  background:
-    radial-gradient(35% 18% at 35% 35%,rgba(40,18,18,.35),transparent 70%),
-    radial-gradient(22% 14% at 62% 58%,rgba(20,10,10,.28),transparent 70%),
-    radial-gradient(18% 12% at 48% 72%,rgba(255,210,140,.10),transparent 70%),
-    radial-gradient(26% 16% at 72% 30%,rgba(30,14,14,.22),transparent 70%);
-  transform:rotate(-18deg)}
-.planet::after{content:"";position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(110% 100% at 75% 72%,rgba(0,0,0,0) 20%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.72) 100%)}
-.planet-texture{position:absolute;inset:-5%;border-radius:50%;background:
-  repeating-linear-gradient( -12deg, rgba(255,210,140,.00) 0px, rgba(255,210,140,.00) 18px, rgba(70,30,20,.10) 19px, rgba(70,30,20,.00) 34px);
-  mix-blend-mode:soft-light;opacity:.9;animation:spinTex 48s linear infinite}
-@keyframes spinTex{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.atmosphere{position:absolute;inset:-4%;border-radius:50%;box-shadow:0 0 0 2px rgba(140,200,255,.10),0 0 50px rgba(120,180,255,.18),0 0 120px rgba(226,150,70,.10);z-index:2;pointer-events:none}
-
-/* ring */
-.ring-plane{position:absolute;width:170%;height:52%;left:-35%;top:26%;z-index:6;transform:perspective(900px) rotateX(72deg) rotateZ(-12deg);pointer-events:none}
-.ring-plane .ring{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(closest-side, transparent 0 52%, rgba(245,210,140,.06) 53%, rgba(245,210,140,.34) 58%, rgba(226,178,74,.65) 61%, rgba(245,220,170,.28) 66%, rgba(120,90,60,.12) 72%, transparent 74%);
-  filter:drop-shadow(0 0 8px rgba(226,178,74,.25))}
-.ring-plane .ring-front{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(closest-side, transparent 0 52%, transparent 74%, transparent 100%);
-  clip-path:inset(52% 0 0 0);
-  box-shadow:inset 0 0 0 0 transparent}
-.ring-mask-back{position:absolute;inset:0;border-radius:50%;clip-path:inset(0 0 48% 0);z-index:1}
-.ring-mask-front{position:absolute;inset:0;border-radius:50%;clip-path:inset(50% 0 0 0);z-index:8}
-
-/* orbits */
-.orbit{position:absolute;border-radius:50%;border:1px solid rgba(160,190,230,.14);transform:perspective(900px) rotateX(72deg)}
-.orbit.o1{width:86%;height:86%}
-.orbit.o2{width:118%;height:118%;border-color:rgba(160,190,230,.09)}
-.orbit.o3{width:148%;height:148%;border-color:rgba(160,190,230,.06)}
-
-/* moon */
-.moon-orbit{position:absolute;width:140%;height:140%;animation:orbitSpin 18s linear infinite;z-index:7}
-.moon{position:absolute;top:50%;left:-2%;width:34px;height:34px;margin-top:-17px;border-radius:50%;
-  background:radial-gradient(circle at 32% 30%, #f4fbff, #a8c8e0 38%, #54708e 72%, #1e2c3c 100%);
-  box-shadow:inset -6px -6px 12px rgba(0,0,0,.55), 0 0 24px rgba(150,200,255,.25)}
-@keyframes orbitSpin{from{transform:perspective(900px) rotateX(72deg) rotateZ(0deg)}to{transform:perspective(900px) rotateX(72deg) rotateZ(360deg)}}
-.moon2-orbit{position:absolute;width:102%;height:102%;animation:orbitSpin2 10s linear infinite reverse;z-index:7}
-.moon2{position:absolute;top:-1%;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe6c8,#d9a06a 60%,#5a3424);box-shadow:0 0 14px rgba(242,166,90,.35)}
-@keyframes orbitSpin2{from{transform:perspective(900px) rotateX(72deg) rotateZ(0deg)}to{transform:perspective(900px) rotateX(72deg) rotateZ(360deg)}}
-
-/* impact spark */
-.spark{position:absolute;right:16%;top:18%;width:120px;height:120px;z-index:9;pointer-events:none}
-.spark::before,.spark::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle, rgba(255,245,220,.95) 0%, rgba(255,190,90,.7) 18%, rgba(255,120,60,.18) 42%, transparent 68%);animation:sparkPulse 2.8s ease-in-out infinite}
-.spark::after{inset:20%;animation-delay:1.1s;filter:blur(2px)}
-@keyframes sparkPulse{0%,100%{transform:scale(.3);opacity:0}15%{opacity:1}55%{transform:scale(1.1);opacity:0} }
-
-/* floating labels */
-.float-tag{position:absolute;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(10,20,36,.72);backdrop-filter:blur(10px);font:600 10px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);z-index:10;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.float-tag .v{display:block;margin-top:5px;font-size:14px;color:var(--gold2);letter-spacing:0;text-transform:none}
-.float-tag.t1{left:2%;top:16%;animation:floatY 6s ease-in-out infinite}
-.float-tag.t2{right:0%;bottom:18%;animation:floatY 7.5s ease-in-out infinite 1s}
-.float-tag.t3{left:6%;bottom:8%;animation:floatY 6.8s ease-in-out infinite .5s}
-
-/* feature cards */
-.features{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}
-.feature{padding:24px 22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(14,26,46,.72),rgba(8,16,30,.72));transition:transform .25s var(--ease), border-color .25s, box-shadow .25s;position:relative;overflow:hidden}
-.feature:hover{transform:translateY(-6px);border-color:rgba(226,178,74,.28);box-shadow:0 24px 50px -24px rgba(0,0,0,.8), 0 0 0 1px rgba(226,178,74,.08)}
-.feature .icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(226,178,74,.10);border:1px solid rgba(226,178,74,.2);color:var(--gold);font-size:20px;margin-bottom:16px}
-.feature h3{margin:0 0 8px;font-size:18px;font-weight:650;letter-spacing:-.01em}
-.feature p{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
-
-/* preview */
-.preview-band{margin-top:34px;display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:stretch}
-.preview-screen{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#030810;min-height:420px;box-shadow:0 40px 90px -40px rgba(0,0,0,.9)}
-.preview-screen .bar{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(10,18,32,.8)}
-.preview-screen .bar .dots span{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#2a3a52}
-.preview-screen .bar .dots span:nth-child(1){background:#f26b5e}.preview-screen .bar .dots span:nth-child(2){background:#e2b24a}.preview-screen .bar .dots span:nth-child(3){background:#7bd88f}
-.preview-screen .bar .url{margin-left:10px;font:500 11px/1 var(--mono);color:var(--dim);padding:7px 12px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(160,190,230,.08);flex:1}
-.preview-screen iframe{width:100%;height:420px;border:0;display:block;background:#040912}
-.preview-copy{padding:30px;display:flex;flex-direction:column;justify-content:center}
-.preview-copy h3{margin:10px 0 12px;font-size:28px;line-height:1.15;letter-spacing:-.02em}
-.preview-copy p{margin:0 0 18px;color:var(--muted);line-height:1.75}
-.check-list{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:10px}
-.check-list li{display:flex;gap:10px;align-items:flex-start;color:var(--ink2);font-size:14px}
-.check-list li::before{content:"✦";color:var(--gold);font-size:12px;margin-top:2px;flex:none}
-
-/* regime strip */
-.regime-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:28px}
-.regime-pill{padding:16px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(10,20,36,.55);text-align:center;text-decoration:none;transition:transform .2s, border-color .2s, background .2s}
-.regime-pill:hover{transform:translateY(-4px);background:rgba(16,30,52,.8)}
-.regime-pill .dot{width:10px;height:10px;border-radius:50%;margin:0 auto 10px;box-shadow:0 0 14px currentColor}
-.regime-pill span{display:block;font:700 9.5px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
-
-.cta-band{margin-top:28px;padding:34px 34px;border-radius:24px;border:1px solid rgba(226,178,74,.2);background:radial-gradient(120% 120% at 10% 10%, rgba(226,178,74,.14), transparent 45%), linear-gradient(180deg,rgba(18,30,50,.85),rgba(8,16,30,.85));display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.cta-band h2{margin:0;font-size:clamp(26px,3.2vw,38px);letter-spacing:-.02em}
-.cta-band p{margin:10px 0 0;color:var(--muted);max-width:56ch;line-height:1.7}
-
-@media (max-width:1100px){
-  .hero{grid-template-columns:1fr;min-height:auto;padding-top:20px}
-  .hero-visual{min-height:520px;order:-1}
-  .orbit-system{width:min(560px,88vw)}
-  .features{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .preview-band{grid-template-columns:1fr}
-  .regime-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media (max-width:680px){
-  .hero-visual{min-height:420px}
-  .orbit-system{width:min(420px,92vw)}
-  .float-tag{display:none}
-  .features{grid-template-columns:1fr}
-  .regime-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero-sub{font-size:16px}
-  .preview-screen iframe{height:320px}
-  .cta-band{padding:24px}
-}
-</style>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/appearance.css">
+<script src="/appearance.js"></script>
 </head>
 <body>
-<canvas id="stars" aria-hidden="true"></canvas>
-<div class="bg-neb" aria-hidden="true"></div>
-<div class="page">
-
 <header class="nav">
   <div class="nav-in">
-    <a class="brand" href="/index.html" aria-label="IMPACT home">
-      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <defs><radialGradient id="plg" cx="34%" cy="30%" r="78%"><stop offset="0" stop-color="#fff4d2"/><stop offset=".42" stop-color="#e2b24a"/><stop offset="1" stop-color="#7c4d14"/></radialGradient></defs>
-        <ellipse cx="20" cy="20.5" rx="17.5" ry="5.6" transform="rotate(-22 20 20.5)" stroke="#e2b24a" stroke-opacity=".45" stroke-width="1.5"/>
-        <circle cx="20" cy="20" r="9.6" fill="url(#plg)"/>
-        <path d="M2.9 25.9c5.2 3 12.6 2.8 19.4.3" stroke="#f0c766" stroke-width="1.9" stroke-linecap="round"/>
-        <circle cx="33.6" cy="9.2" r="1.5" fill="#9fd0ec"/>
-      </svg>
-      <span class="brand-name">IMPACT</span>
-      <span class="brand-sub">Planetary Collision Observatory</span>
-    </a>
+    <a class="brand" href="/" aria-label="IMPACT home"><img src="/assets/orbit.svg" width="42" height="40" alt="">IMPACT</a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a class="nav-link" data-page="index.html" href="/">Home</a>
+      <a class="nav-link" data-page="galaxy.html" href="/galaxy.html">Our Solar System</a>
+      <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+      <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+      <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+    </nav>
     <div class="nav-right">
-      <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a class="nav-link" data-page="index.html" href="/index.html">Home</a>
-        <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
-        <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
-        <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
-      </nav>
-      <span class="engine-pill" id="enginePill" title="Checking engine…"><i></i><span id="enginePillText">Checking…</span><b id="enginePillModel"></b></span>
-      <a class="nav-cta" href="/simulate.html"><span class="lbl">Launch Simulator</span> <span class="arr">→</span></a>
-      <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+      <a class="engine-pill" id="enginePill" href="/about.html#engines"><i></i><span id="enginePillText">Checking engine</span><b id="enginePillModel" hidden></b></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
     </div>
   </div>
 </header>
-
 <main>
-  <section class="wrap hero">
-    <div class="hero-copy">
-      <div class="kicker"><span class="dot"></span> Gemini-powered impact forecasting</div>
-      <h1>When worlds <br><span class="gold-text">collide.</span></h1>
-      <p class="hero-sub">A cinematic planetary-collision observatory. Set two bodies on a collision course, let Gemini reason through the physics, and watch the outcome unfold in a real-time simulation.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/simulate.html">Launch Simulator <span class="arr">→</span></a>
-        <a class="btn btn-secondary" href="/atlas.html">Explore Regimes</a>
-      </div>
-      <div class="hero-stats" aria-label="At a glance">
-        <div class="stat"><b>7<em>types</em></b><span>collision regimes</span></div>
-        <div class="stat"><b>4<em>+</em></b><span>real presets</span></div>
-        <div class="stat"><b>2D</b><span>live replay engine</span></div>
-      </div>
-    </div>
-
-    <div class="hero-visual" aria-hidden="true">
-      <div class="orbit-system">
-        <div class="glow"></div>
-        <div class="orbit o1"></div>
-        <div class="orbit o2"></div>
-        <div class="orbit o3"></div>
-        <div class="moon2-orbit"><div class="moon2"></div></div>
-        <div class="planet-wrap">
-          <div class="atmosphere"></div>
-          <div class="planet"><div class="planet-texture"></div></div>
+  <section class="hero" id="overview">
+    <video id="planetfall" src="/media/planetfall-web.mp4" poster="/media/planetfall.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video>
+    <button id="motion" aria-label="Pause background motion">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/><path d="M4 2l10 6-10 6z"/></svg>
+    </button>
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">Planetary Collision Observatory</p>
+        <h1><span>When worlds</span> <span>collide.</span></h1>
+        <p class="lead">Set two bodies on a collision course. Predict the outcome and watch the impact unfold in an interactive simulation.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/simulate.html">Launch Simulator <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+          <button class="btn btn-secondary" id="preview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5Z"/></svg>Watch demo</button>
         </div>
-        <div class="ring-plane"><div class="ring"></div></div>
-        <div class="moon-orbit"><div class="moon"></div></div>
-        <div class="spark"></div>
-        <div class="float-tag t1">Impact energy<span class="v">Q<sub>R</sub> / Q*<sub>D</sub></span></div>
-        <div class="float-tag t2">Escape velocity<span class="v">v / v<sub>esc</sub></span></div>
-        <div class="float-tag t3">Largest remnant<span class="v">M<sub>lr</sub> / M<sub>tot</sub></span></div>
       </div>
     </div>
   </section>
 
-  <section class="section wrap">
-    <div class="sec-head center reveal-up">
-      <p class="eyebrow">Built for curiosity</p>
-      <h2>Not just a chart. <span class="gold-text">A collision you can feel.</span></h2>
-      <p>IMPACT combines Gemini's reasoning with a deterministic physics replay, so you get a verdict, the numbers behind it, and a visual story of what survives.</p>
-    </div>
-    <div class="features">
-      <article class="feature reveal-up">
-        <div class="icon">◎</div>
-        <h3>Gemini Forecast</h3>
-        <p>Structured JSON forecasts with regime, diagnostics, confidence, and a plain-language briefing — generated and validated.</p>
-      </article>
-      <article class="feature reveal-up">
-        <div class="icon">◌</div>
-        <h3>Planet-Scale Animation</h3>
-        <p>A live 2D Canvas simulation shows approach, impact flash, debris, and settling — driven by the forecast you just made.</p>
-      </article>
-      <article class="feature reveal-up">
-        <div class="icon">⚖</div>
-        <h3>Critic &amp; Repair</h3>
-        <p>Every prediction is checked by a validator and a critic pass. Bad numbers get repaired before they reach the screen.</p>
-      </article>
-      <article class="feature reveal-up">
-        <div class="icon">⌬</div>
-        <h3>Real Presets</h3>
-        <p>Jump straight to famous scenarios like Theia/Earth, DART/Dimorphos, Chicxulub, and Shoemaker–Levy 9.</p>
-      </article>
-    </div>
+  <section class="wrap guide">
+    <div><p class="eyebrow">Inside the simulator</p><h2>From first contact<br>to the aftermath</h2><a class="textlink" href="/about.html">How it works <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
+    <ol>
+      <li><h3>Define the encounter</h3><p>Choose a preset or set the mass, radius and material of each body. Adjust the speed and angle to explore a different impact.</p></li>
+      <li><h3>Check the forecast</h3><p>Review the predicted outcome, confidence and diagnostic ratios. Gemini checks its forecast when available. The local engine uses a fixed set of rules.</p></li>
+      <li><h3>Replay the collision</h3><p>Drag to orbit the 3D replay and slow it down to follow the debris, then read the briefing to see which changes could alter the outcome.</p></li>
+    </ol>
   </section>
-
-  <section class="section wrap">
-    <div class="preview-band">
-      <div class="preview-screen reveal-up">
-        <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="url">localhost:8000/simulate.html — live collision replay</div></div>
-        <iframe src="/scene.html?demo=ACCRETION&t=2.2" title="Collision simulation preview" loading="lazy"></iframe>
-      </div>
-      <div class="preview-copy reveal-up">
-        <p class="eyebrow">Live simulation</p>
-        <h3>See the impact.<br><span class="gold-text">Read the aftermath.</span></h3>
-        <p>The simulator doesn't just label an outcome — it shows the collision, tracks the largest remnant, and explains the physics in human terms.</p>
-        <ul class="check-list">
-          <li>Approach, contact, debris, and settle phases</li>
-          <li>Deterministic replay driven by forecast JSON</li>
-          <li>Diagnostics: speed ratio, energy ratio, remnant mass</li>
-          <li>Warnings when inputs fall outside reliable ranges</li>
-        </ul>
-        <div><a class="btn btn-primary" href="/simulate.html">Open Simulator <span class="arr">→</span></a></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section wrap">
-    <div class="sec-head reveal-up">
-      <p class="eyebrow">The seven outcomes</p>
-      <h2>Every collision has a <span class="gold-text">signature.</span></h2>
-      <p>From a gentle bounce to a supercatastrophic shatter, the regime atlas maps how mass, speed, angle, and composition decide the future of two worlds.</p>
-    </div>
-    <div class="regime-strip reveal-up">
-      <a class="regime-pill" href="/atlas.html#bounce"><div class="dot" style="background:#5ec8e5;color:#5ec8e5"></div><span>Bounce</span></a>
-      <a class="regime-pill" href="/atlas.html#merge"><div class="dot" style="background:#7bd88f;color:#7bd88f"></div><span>Merge</span></a>
-      <a class="regime-pill" href="/atlas.html#accretion"><div class="dot" style="background:#e8c86a;color:#e8c86a"></div><span>Accretion</span></a>
-      <a class="regime-pill" href="/atlas.html#hitandrun"><div class="dot" style="background:#f2a65a;color:#f2a65a"></div><span>Hit &amp; Run</span></a>
-      <a class="regime-pill" href="/atlas.html#cratering"><div class="dot" style="background:#b8a1e3;color:#b8a1e3"></div><span>Cratering</span></a>
-      <a class="regime-pill" href="/atlas.html#disruption"><div class="dot" style="background:#f26b5e;color:#f26b5e"></div><span>Disruption</span></a>
-      <a class="regime-pill" href="/atlas.html#supercat"><div class="dot" style="background:#ff3b6b;color:#ff3b6b"></div><span>Super-Cat.</span></a>
-    </div>
-
-    <div class="cta-band reveal-up">
-      <div>
-        <p class="eyebrow-sm">Ready to run an impact?</p>
-        <h2>Pick a planet. <span class="gold-text">Change history.</span></h2>
-        <p>Load a real preset or build your own collision scenario. The observatory will forecast the outcome and animate it.</p>
-      </div>
-      <div><a class="btn btn-primary" href="/simulate.html">Launch the Simulator <span class="arr">→</span></a></div>
-    </div>
+  <section class="wrap outcomes">
+    <div class="section-line"><h2>Seven possible outcomes</h2><a href="/atlas.html">Regime Atlas <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>
+    <div class="regimes"><a href="/atlas.html#bounce">Bounce</a><a href="/atlas.html#merge">Merge</a><a href="/atlas.html#accretion">Accretion</a><a href="/atlas.html#hitandrun">Hit and run</a><a href="/atlas.html#cratering">Cratering</a><a href="/atlas.html#disruption">Disruption</a><a href="/atlas.html#supercat">Supercatastrophic</a></div>
   </section>
 </main>
-
 <footer class="foot">
-  <div>
-    <div class="foot-brand">IMPACT</div>
-    <p><b>Planetary Collision Observatory.</b> A Gemini-powered educational prototype for exploring giant-impact outcomes. Not a substitute for full N-body/SPH simulation.</p>
-  </div>
-  <div class="foot-r">
-    <div class="foot-links">
-      <a href="/index.html">Home</a>
-      <a href="/simulate.html">Simulator</a>
-      <a href="/atlas.html">Regime Atlas</a>
-      <a href="/about.html">How It Works</a>
-    </div>
-    <div class="foot-note">Gemini API · Python stdlib · Canvas 2D</div>
-  </div>
+  <div><div class="foot-brand">IMPACT</div><p>Planetary Collision Observatory · Educational estimates only</p></div>
+  <nav class="foot-links" aria-label="Footer"><a href="/">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></nav>
 </footer>
-</div>
+<dialog id="demo" aria-labelledby="demoTitle">
+  <div class="section-line"><h2 id="demoTitle">Accretion replay</h2><button id="closeDemo" aria-label="Close demo">×</button></div>
+  <iframe title="Example collision replay"></iframe>
+  <a class="textlink" href="/simulate.html?preset=theia">Explore the Theia preset <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+</dialog>
 <script src="/site.js"></script>
+<script src="/planetfall.js"></script>
+<script src="/demo.js"></script>
 </body>
 </html>

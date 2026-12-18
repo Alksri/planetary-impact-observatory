@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="32" viewBox="0 0 160 32">
+ <defs>
+  <radialGradient id="shade" cx="26%" cy="21%" r="81%">
+   <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+   <stop offset=".72" stop-color="#081633" stop-opacity=".17"/><stop offset=".96" stop-color="#040c29" stop-opacity=".77"/><stop offset="1" stop-color="#a7caff" stop-opacity=".55"/>
+  </radialGradient>
+  <circle id="globe" r="13"/><clipPath id="edge"><use href="#globe"/></clipPath>
+ </defs>
+ <g transform="translate(16 16)">
+  <use href="#globe" fill="#3188e7"/>
+  <g clip-path="url(#edge)">
+   <path fill="#62c49b" d="M-13-6l6-6 6 1 1 4-4 2-2 4 3 3 4 1 3 3-6 7-2-8-6-5ZM4-11l9 4 1 11-6-1-2-5-4-1 3-3Z"/>
+   <path fill="none" stroke="#f4fbff" stroke-width="1.6" d="M-12-7Q-9-5-6-7T2-8M-2 0q3-3 7-2t8-2M-9 8q2-2 6-1"/>
+  </g><use href="#globe" fill="url(#shade)"/>
+ </g>
+ <g transform="translate(48 16) rotate(-28)">
+  <ellipse rx="16.5" ry="4.4" stroke="#ddb08a" stroke-width="2.4" fill="none"/>
+  <circle r="10" fill="#f3c087"/>
+  <path d="M-9-4Q0-1 9-4M-10-1Q0 2 10-1M-8 6Q0 8 8 6" fill="none" stroke="#cb855e" stroke-width="1.6"/>
+  <circle r="10" fill="url(#shade)"/>
+  <path d="M-16.5 0a16.5 4.4 0 0 0 33 0" fill="none" stroke="#ffe4b6" stroke-width="2.4"/>
+ </g>
+ <g transform="translate(80 16)">
+  <use href="#globe" fill="#f06b40"/>
+  <path fill="#a4402c" d="M-12-4l5-2 4 3 5-2 6 3-1 5-6 1-4-2-5 2ZM-6 8l6-3 4 3 6-1-6 4Z"/>
+  <path fill="#ffd3a4" d="M-7-10q7-5 14 0l-4 2-6-1Z"/>
+  <use href="#globe" fill="url(#shade)"/>
+ </g>
+ <g transform="translate(112 16) rotate(12)">
+  <use href="#globe" fill="#efcea4"/>
+  <g clip-path="url(#edge)" fill="none">
+   <path d="M-14-10Q0-6 14-10M-14-4Q0-1 14-4M-14 3Q0 6 14 3M-14 10Q0 13 14 10" stroke="#b36543" stroke-width="3"/>
+   <path d="M-14-7Q0-4 14-7M-14 0Q0 3 14 0M-14 6Q0 9 14 6" stroke="#fff0cf"/>
+   <ellipse cx="5" cy="4" rx="4" ry="2.4" fill="#cb5732" stroke="#f2bc86"/>
+  </g><use href="#globe" fill="url(#shade)"/>
+ </g>
+ <g transform="translate(144 16) rotate(-16)">
+  <use href="#globe" fill="#7676f6"/>
+  <g clip-path="url(#edge)" fill="none">
+   <path d="M-14-6Q0-2 14-6M-14 4Q0 8 14 4" stroke="#4744bb" stroke-width="4"/>
+   <path d="M-13-2Q0 2 13-2M-9 5l7 1" stroke="#c8cbff" stroke-width="1.3"/>
+  </g><use href="#globe" fill="url(#shade)"/>
+ </g>
+</svg>

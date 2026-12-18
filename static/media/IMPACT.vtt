@@ -1,0 +1,182 @@
+WEBVTT
+
+1
+00:00:00.680 --> 00:00:02.694
+What happens when two worlds collide?
+
+2
+00:00:02.774 --> 00:00:05.945
+A small change in speed can
+change which world survives.
+
+3
+00:00:06.603 --> 00:00:09.797
+This is IMPACT, a planetary collision simulator.
+
+4
+00:00:09.877 --> 00:00:13.572
+Open the simulator, or choose
+one of four featured encounters.
+
+5
+00:00:14.228 --> 00:00:16.298
+Let’s choose Theia and the early Earth.
+
+6
+00:00:16.378 --> 00:00:20.281
+This preset explores one possible
+explanation for how our Moon formed.
+
+7
+00:00:20.937 --> 00:00:24.214
+Expand the settings to change
+each body’s mass and radius.
+
+8
+00:00:24.294 --> 00:00:28.774
+You can also choose rock, ice, or iron,
+and set the strength of each body.
+
+9
+00:00:29.395 --> 00:00:34.711
+Start with a speed of 9.7 km/s,
+at an angle of 45°.
+
+10
+00:00:34.791 --> 00:00:36.366
+Choose Run simulation.
+
+11
+00:00:37.020 --> 00:00:39.991
+The smaller body approaches
+Earth and strikes at an angle.
+
+12
+00:00:40.071 --> 00:00:43.383
+Watch the glowing fragments spread
+out around the surviving planet.
+
+13
+00:00:44.020 --> 00:00:48.635
+Drag to orbit the scene. From the side,
+the debris forms a thin disk.
+
+14
+00:00:48.715 --> 00:00:52.265
+Pause, restart, or slow
+the replay to half speed.
+
+15
+00:00:52.895 --> 00:00:58.191
+The model predicts accretion. About 88%
+of the combined mass stays in one body.
+
+16
+00:00:58.271 --> 00:01:01.524
+Confidence is low because the
+impact is close to a boundary.
+
+17
+00:01:02.145 --> 00:01:05.985
+The speed ratio compares the impact
+speed with the mutual escape speed.
+
+18
+00:01:06.065 --> 00:01:11.284
+The energy ratio is about 0.8, below the
+estimated disruption threshold of one.
+
+19
+00:01:11.937 --> 00:01:16.441
+These results come from the local engine,
+which uses formulas and a set of rules.
+
+20
+00:01:16.521 --> 00:01:22.741
+When available, Gemini can generate a forecast,
+check it for inconsistencies, and explain the result.
+
+21
+00:01:23.395 --> 00:01:26.784
+The briefing explains what survived
+and what could change the outcome.
+
+22
+00:01:26.864 --> 00:01:31.039
+Copy it, or open the reasoning panel
+to inspect the formulas and warnings.
+
+23
+00:01:31.687 --> 00:01:36.591
+Now change just one input.
+Raise the speed to 12 km/s.
+
+24
+00:01:36.671 --> 00:01:38.806
+Keep the same bodies and the same angle.
+
+25
+00:01:39.437 --> 00:01:42.289
+The energy ratio rises to 1.23.
+
+26
+00:01:42.369 --> 00:01:48.818
+The model now predicts disruption. The largest
+surviving piece holds about 47% of the total mass.
+
+27
+00:01:49.478 --> 00:01:54.007
+Why such a big change? Impact energy
+grows with the square of speed.
+
+28
+00:01:54.087 --> 00:01:59.082
+Here, a 24% increase in speed
+adds about 53% more energy.
+
+29
+00:01:59.728 --> 00:02:02.984
+The Regime Atlas explains
+all seven possible outcomes.
+
+30
+00:02:03.064 --> 00:02:07.000
+We just saw accretion and disruption.
+Here are the other five.
+
+31
+00:02:07.645 --> 00:02:10.180
+In a bounce, the two bodies rebound.
+
+32
+00:02:10.260 --> 00:02:12.987
+In a merger, they combine into a single body.
+
+33
+00:02:13.645 --> 00:02:16.187
+A grazing hit and run leaves two survivors.
+
+34
+00:02:16.267 --> 00:02:19.407
+A much smaller impactor can
+leave a local crater instead.
+
+35
+00:02:20.062 --> 00:02:25.168
+At the extreme, a supercatastrophic impact
+scatters nearly all the mass into fragments.
+
+36
+00:02:25.248 --> 00:02:29.595
+The replay illustrates the prediction,
+with time and scale adjusted for visibility.
+
+37
+00:02:30.228 --> 00:02:35.893
+IMPACT starts with a collision at a chosen speed.
+It does not predict when two orbits will cross.
+
+38
+00:02:35.973 --> 00:02:40.642
+Try changing the angle next. Can you
+turn a collision into a glancing blow?

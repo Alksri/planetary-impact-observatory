@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 48">
+ <defs>
+  <radialGradient id="world" cx=".3" cy=".2" r=".85">
+   <stop stop-color="#fff1c4"/><stop offset=".29" stop-color="#ffad60"/><stop offset=".59" stop-color="#ff6936"/><stop offset=".86" stop-color="#873626"/><stop offset="1" stop-color="#23263c"/>
+  </radialGradient>
+  <linearGradient id="ring"><stop stop-color="#639de5"/><stop offset=".55" stop-color="#cff1ff"/><stop offset="1" stop-color="#67a8ed"/></linearGradient>
+ </defs>
+ <g transform="rotate(-27 26 24)">
+  <ellipse cx="26" cy="24" rx="26" ry="7" fill="none" stroke="#779acc" stroke-width="1.5"/>
+  <circle cx="26" cy="24" r="17" fill="url(#world)"/>
+  <path d="M0 24a26 7 0 0 0 52 0" fill="none" stroke="#171f34" stroke-width="4"/>
+  <path d="M0 24a26 7 0 0 0 52 0" fill="none" stroke="url(#ring)" stroke-width="2.3"/>
+ </g>
+</svg>

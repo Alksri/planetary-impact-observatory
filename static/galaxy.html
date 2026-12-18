@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Solar System · IMPACT</title>
+<meta name="description" content="Explore our solar system in the Milky Way. Visit the Sun and eight planets in 3D and try four collision scenarios.">
+<link rel="icon" href="/assets/orbit.svg">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/solar.css">
+<link rel="stylesheet" href="/appearance.css">
+<script src="/appearance.js"></script>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="/" aria-label="IMPACT home"><img src="/assets/orbit.svg" width="42" height="40" alt="">IMPACT</a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a class="nav-link" data-page="index.html" href="/">Home</a>
+      <a class="nav-link" data-page="galaxy.html" href="/galaxy.html">Our Solar System</a>
+      <a class="nav-link" data-page="simulate.html" href="/simulate.html">Simulator</a>
+      <a class="nav-link" data-page="atlas.html" href="/atlas.html">Regime Atlas</a>
+      <a class="nav-link" data-page="about.html" href="/about.html">How It Works</a>
+    </nav>
+    <div class="nav-right">
+      <a class="engine-pill" id="enginePill" href="/about.html#engines"><i></i><span id="enginePillText">Checking engine</span><b id="enginePillModel" hidden></b></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="solar-system" aria-label="Solar system menu">
+    <div class="orrery" id="map-stage">
+      <canvas id="space" tabindex="0" aria-label="Solar system. Drag to orbit, scroll to zoom or use arrow keys and plus and minus. Select a planet to visit it."></canvas>
+      <div id="names"></div>
+      <div class="locator">
+        <select id="destination" aria-label="Explore a planet"><option value="-1">Solar system</option></select>
+        <button id="planet-tour" type="button" aria-pressed="false" aria-label="Start planet tour" title="Start planet tour"></button>
+        <span id="map-hint">Drag to orbit · Scroll to zoom</span>
+      </div>
+      <div class="map-tools">
+        <button id="map-plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="map-minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="map-center" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg></button>
+        <button id="map-expand" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+      </div>
+      <div class="timeline">
+        <button id="play-time" aria-label="Pause orbits"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <span id="days">Day 0</span>
+        <input id="time-slider" aria-label="Simulation day" type="range" min="0" max="36525" value="0" step="0.1">
+        <select id="time-rate" aria-label="Orbit speed">
+          <option value="1">1 day/s</option><option value="4" selected>4 days/s</option>
+          <option value="30">30 days/s</option><option value="365.25">1 year/s</option>
+        </select>
+      </div>
+      <div class="map-caption">Illustrative orbits · Sizes and distances compressed</div>
+    </div>
+    <aside id="map-panel" aria-label="Encounter menu">
+      <button id="fold-panel" aria-label="Hide panel" aria-expanded="true" title="Hide panel"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div id="encounter-menu">
+        <p class="eyebrow">Our Solar System</p>
+        <h2>Featured encounters</h2>
+    <div class="scenarios">
+      <a class="encounter" href="/simulate.html?preset=theia">
+        <span class="thumbnail theia"></span>
+        <span class="info"><strong>Theia</strong><span>Early Earth · 9.7 km/s</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="encounter" href="/simulate.html?preset=dart">
+        <span class="thumbnail dart"></span>
+        <span class="info"><strong>DART</strong><span>Dimorphos · 6.1 km/s</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="encounter" href="/simulate.html?preset=chicxulub">
+        <span class="thumbnail chicxulub"></span>
+        <span class="info"><strong>Chicxulub</strong><span>Earth · 20 km/s</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </a>
+      <a class="encounter" href="/simulate.html?preset=sl9">
+        <span class="thumbnail sl9"></span>
+        <span class="info"><strong>Shoemaker–Levy 9</strong><span>Jupiter · 60 km/s</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </a>
+    </div>
+        <a class="btn btn-primary" href="/simulate.html">Launch simulator <span>→</span></a>
+        <button id="quick-demo">Watch collision demo</button>
+      </div>
+      <div id="planet-info" hidden>
+        <button id="back-system">← Solar system</button>
+        <div id="world" aria-live="polite"></div>
+        <div class="browse"><button id="previous">← Previous</button><button id="next">Next →</button></div>
+      </div>
+    </aside>
+  </section>
+</main>
+<div class="wrap attribution">Planet maps by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), rendered with custom lighting. Planet data from <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html">JPL Solar System Dynamics</a>.</div>
+<footer class="foot">
+  <div><div class="foot-brand">IMPACT</div><p>Planetary Collision Observatory · Educational estimates only</p></div>
+  <nav class="foot-links" aria-label="Footer"><a href="/">Home</a><a href="/simulate.html">Simulator</a><a href="/atlas.html">Regime Atlas</a><a href="/about.html">How It Works</a></nav>
+</footer>
+<dialog id="demo" aria-labelledby="demoTitle">
+  <div class="section-line"><h2 id="demoTitle">Accretion replay</h2><button id="closeDemo" aria-label="Close demo">×</button></div>
+  <iframe title="Example collision replay"></iframe>
+  <a class="textlink" href="/simulate.html?preset=theia">Explore the Theia preset <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+</dialog>
+<script src="/site.js"></script>
+<script type="module" src="/solar.js"></script>
+<script src="/demo.js"></script>
+</body>
+</html>
